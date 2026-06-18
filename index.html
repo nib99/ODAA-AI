@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <!-- ═══════════════════════════════════════════════════════════════════
+       ODAA AI — Oromo Digital Archive & AI Platform
+       Production-Grade Single-File App with Modular JavaScript
+       Version: 1.0.0  |  License: MIT
+  ═══════════════════════════════════════════════════════════════════ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a5c38" />
+  <meta name="description" content="ODAA AI — Multilingual AI platform for Oromo history, culture, Afaan Oromoo, and the Gada system." />
+  <meta name="keywords" content="Oromo, Gada System, Afaan Oromoo, Oromo History, Oromo Culture, AI, Multilingual, Ethiopia" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="ODAA AI — Oromo AI Knowledge Platform" />
+  <meta property="og:description" content="Explore Oromo history, culture, the Gada system, and Afaan Oromoo with a state-of-the-art AI assistant." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://odaa.ai/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://odaa.ai/" />
+
+  <!-- PWA Manifest (inline) -->
+  <link rel="manifest" href="data:application/json,{%22name%22:%22ODAA%20AI%22,%22short_name%22:%22ODAA%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%230f1b13%22,%22theme_color%22:%22%231a5c38%22,%22icons%22:[{%22src%22:%22https://placehold.co/192x192/1a5c38/fff?text=O%22,%22sizes%22:%22192x192%22,%22type%22:%22image/png%22}]}" />
+
+  <title>ODAA AI — Oromo Knowledge Platform</title>
+
+  <!-- Google Fonts: Display (Playfair Display) + Body (Inter) + Geez (Noto Serif Ethiopic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;500;600&family=Noto+Serif+Ethiopic:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Marked.js for Markdown rendering in chat -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- DOMPurify for XSS sanitization -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+  <script>
+    /* ── Tailwind custom config ─────────────────────────────────────── */
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            forest:  { 50:'#edf7f1', 100:'#d0eddc', 200:'#a3dabb', 300:'#6dc49a', 400:'#3aad7a', 500:'#1a9060', 600:'#157a4f', 700:'#0f5c3a', 800:'#0a3e27', 900:'#072817' },
+            earth:   { 50:'#fdf6ee', 100:'#f8e9d2', 200:'#f0cfa0', 300:'#e6b26a', 400:'#db9336', 500:'#c97c1c', 600:'#a96214', 700:'#854b0e', 800:'#5e340a', 900:'#3d2106' },
+            oromia:  { 50:'#fffbea', 100:'#fff3c4', 200:'#ffe588', 300:'#ffd44d', 400:'#ffc428', 500:'#ffb300', 600:'#e09000', 700:'#b86d00', 800:'#8a5000', 900:'#5c3500' },
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            body:    ['Inter', 'system-ui', 'sans-serif'],
+            geez:    ['"Noto Serif Ethiopic"', 'serif'],
+          },
+          backgroundImage: {
+            'hero-pattern': "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231a5c38' fill-opacity='0.07'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.6s ease-out forwards',
+            'pulse-slow': 'pulse 3s ease-in-out infinite',
+            'shimmer': 'shimmer 1.5s infinite',
+          },
+          keyframes: {
+            fadeUp: { '0%': { opacity: 0, transform: 'translateY(20px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+            shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Global Reset & Variables ───────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --glass-bg: rgba(255,255,255,0.08);
+      --glass-border: rgba(255,255,255,0.15);
+      --shadow-lg: 0 20px 60px -10px rgba(0,0,0,0.35);
+      --sidebar-w: 280px;
+    }
+    .dark {
+      --glass-bg: rgba(0,0,0,0.25);
+      --glass-border: rgba(255,255,255,0.1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── Glassmorphism ──────────────────────────────────────────────── */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid var(--glass-border);
+    }
+    .glass-card {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+    }
+
+    /* ── Gradient Backgrounds ───────────────────────────────────────── */
+    .hero-gradient {
+      background: linear-gradient(135deg, #072817 0%, #0f3d22 30%, #1a5c38 60%, #0a2e18 100%);
+    }
+    .hero-gradient-light {
+      background: linear-gradient(135deg, #edf7f1 0%, #d0eddc 30%, #a3dabb 60%, #edf7f1 100%);
+    }
+    .oromia-gradient {
+      background: linear-gradient(135deg, #1a5c38, #c97c1c, #e5121d);
+    }
+    .brand-gradient {
+      background: linear-gradient(135deg, #1a9060, #0f5c3a);
+    }
+
+    /* ── Typography ─────────────────────────────────────────────────── */
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+    .text-oromia {
+      background: linear-gradient(135deg, #3aad7a, #ffc428, #e5121d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Navigation ─────────────────────────────────────────────────── */
+    #navbar {
+      transition: all 0.3s ease;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    }
+    #navbar.scrolled {
+      background: rgba(7,40,23,0.95);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    }
+    .dark #navbar.scrolled { background: rgba(5,20,10,0.95); }
+
+    /* ── Chat Sidebar ───────────────────────────────────────────────── */
+    #chat-sidebar {
+      width: var(--sidebar-w);
+      transition: transform 0.3s ease;
+      z-index: 50;
+    }
+    @media (max-width: 768px) {
+      #chat-sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
+      #chat-sidebar.open { transform: translateX(0); }
+    }
+
+    /* ── Chat Messages ──────────────────────────────────────────────── */
+    .chat-message { animation: fadeUp 0.4s ease-out; }
+    .typing-cursor::after {
+      content: '▋';
+      animation: blink 0.7s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ── Typing Dots ────────────────────────────────────────────────── */
+    .typing-dots span {
+      width: 8px; height: 8px;
+      background: #3aad7a;
+      border-radius: 50%;
+      display: inline-block;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(1){animation-delay:-0.32s}
+    .typing-dots span:nth-child(2){animation-delay:-0.16s}
+    @keyframes bounce { 0%,80%,100%{transform:scale(0)} 40%{transform:scale(1)} }
+
+    /* ── Knowledge Cards ────────────────────────────────────────────── */
+    .knowledge-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .knowledge-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(26,90,56,0.25);
+    }
+
+    /* ── Pricing Cards ──────────────────────────────────────────────── */
+    .pricing-card {
+      transition: transform 0.3s ease;
+    }
+    .pricing-card.featured {
+      transform: scale(1.05);
+      border: 2px solid #3aad7a;
+    }
+
+    /* ── Shimmer Loading ────────────────────────────────────────────── */
+    .shimmer-bg {
+      background: linear-gradient(90deg, #1a3d28 25%, #2a5c40 50%, #1a3d28 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    /* ── Scrollbar ──────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1a5c38; border-radius: 3px; }
+
+    /* ── Toast ──────────────────────────────────────────────────────── */
+    #toast-container {
+      position: fixed; bottom: 24px; right: 24px;
+      z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      animation: fadeUp 0.4s ease-out;
+      max-width: 320px;
+    }
+
+    /* ── Modal ──────────────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    /* ── RTL Support ────────────────────────────────────────────────── */
+    [dir="rtl"] { text-align: right; }
+    [dir="rtl"] .ml-auto { margin-left: 0; margin-right: auto; }
+
+    /* ── Focus Ring (WCAG) ──────────────────────────────────────────── */
+    :focus-visible {
+      outline: 3px solid #3aad7a;
+      outline-offset: 3px;
+    }
+
+    /* ── Reduce Motion ──────────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* ── Dark Mode Overrides ────────────────────────────────────────── */
+    .dark body { background: #060f09; color: #e2f0e9; }
+    .light body { background: #f5fbf7; color: #0a2018; }
+
+    /* ── Section divider ─────────────────────────────────────────────── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #1a5c38, transparent);
+    }
+
+    /* ── Chat input area ─────────────────────────────────────────────── */
+    #chat-input { resize: none; max-height: 160px; min-height: 48px; }
+    .chat-bubble-user { background: linear-gradient(135deg, #1a9060, #0f5c3a); border-radius: 18px 18px 4px 18px; }
+    .chat-bubble-ai { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px 18px 18px 4px; }
+    .dark .chat-bubble-ai { background: rgba(26,90,56,0.12); }
+
+    /* ── Knowledge pillars hero art ──────────────────────────────────── */
+    .odaa-tree {
+      filter: drop-shadow(0 0 40px rgba(58,173,122,0.4));
+    }
+
+    /* ── Feature icon glow ───────────────────────────────────────────── */
+    .icon-glow {
+      box-shadow: 0 0 30px rgba(58,173,122,0.3);
+    }
+  </style>
+</head>
+
+<body class="dark bg-gray-950 text-gray-100 transition-colors duration-300">
+
+<!-- ── SKIP NAVIGATION (Accessibility) ──────────────────────────────── -->
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-forest-600 focus:text-white focus:rounded-lg">
+  Skip to main content
+</a>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     NAVIGATION BAR
+══════════════════════════════════════════════════════════════════ -->
+<nav id="navbar" aria-label="Main navigation" role="navigation">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <!-- Brand -->
+    <a href="#home" class="flex items-center gap-2.5 group" aria-label="ODAA AI Home">
+      <div class="w-9 h-9 rounded-xl brand-gradient flex items-center justify-center icon-glow">
+        <svg viewBox="0 0 36 36" fill="none" class="w-6 h-6" aria-hidden="true">
+          <path d="M18 4 C18 4 8 10 8 20 C8 27 12.5 32 18 32 C23.5 32 28 27 28 20 C28 10 18 4 18 4Z" fill="white" opacity="0.9"/>
+          <path d="M18 28 L18 14" stroke="#1a5c38" stroke-width="2" stroke-linecap="round"/>
+          <path d="M13 20 L18 14 L23 20" stroke="#1a5c38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <span class="font-display text-xl font-bold text-white tracking-tight">ODAA</span>
+        <span class="text-forest-400 font-light text-xl"> AI</span>
+      </div>
+    </a>
+
+    <!-- Desktop Nav Links -->
+    <div class="hidden md:flex items-center gap-6 text-sm font-medium">
+      <a href="#features" class="text-gray-300 hover:text-forest-400 transition-colors" data-i18n="nav_features">Features</a>
+      <a href="#knowledge" class="text-gray-300 hover:text-forest-400 transition-colors" data-i18n="nav_knowledge">Knowledge</a>
+      <a href="#pricing" class="text-gray-300 hover:text-forest-400 transition-colors" data-i18n="nav_pricing">Pricing</a>
+      <button onclick="openSection('chat')" class="text-gray-300 hover:text-forest-400 transition-colors" data-i18n="nav_chat">Chat</button>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Language Selector -->
+      <div class="relative">
+        <button id="lang-btn" onclick="toggleLangMenu()" aria-label="Select language" aria-haspopup="listbox" aria-expanded="false"
+          class="glass px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white flex items-center gap-1.5 transition-all">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span id="lang-label">EN</span>
+          <i data-lucide="chevron-down" class="w-3 h-3"></i>
+        </button>
+        <div id="lang-menu" class="hidden absolute right-0 top-9 glass rounded-xl overflow-hidden w-40 shadow-xl" role="listbox" aria-label="Language options">
+          <button onclick="setLanguage('en')" role="option" class="w-full text-left px-4 py-2.5 text-sm hover:bg-forest-700/50 flex items-center gap-2">🇬🇧 <span>English</span></button>
+          <button onclick="setLanguage('om')" role="option" class="w-full text-left px-4 py-2.5 text-sm hover:bg-forest-700/50 flex items-center gap-2">🟢 <span>Afaan Oromoo</span></button>
+          <button onclick="setLanguage('am')" role="option" class="w-full text-left px-4 py-2.5 text-sm hover:bg-forest-700/50 flex items-center gap-2">🇪🇹 <span>አማርኛ</span></button>
+          <button onclick="setLanguage('ar')" role="option" class="w-full text-left px-4 py-2.5 text-sm hover:bg-forest-700/50 flex items-center gap-2">🌙 <span>العربية</span></button>
+        </div>
+      </div>
+
+      <!-- Dark/Light Toggle -->
+      <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode"
+        class="glass p-2 rounded-lg text-gray-300 hover:text-white transition-all">
+        <i data-lucide="sun" class="w-4 h-4 hidden" id="sun-icon"></i>
+        <i data-lucide="moon" class="w-4 h-4" id="moon-icon"></i>
+      </button>
+
+      <!-- Auth Button -->
+      <div id="auth-nav-section">
+        <button onclick="openAuthModal('login')" data-i18n="nav_login"
+          class="glass px-4 py-1.5 rounded-lg text-sm font-medium text-gray-200 hover:text-white hover:bg-forest-700/50 transition-all">
+          Sign In
+        </button>
+      </div>
+
+      <!-- Mobile menu -->
+      <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open menu" class="md:hidden glass p-2 rounded-lg">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="hidden md:hidden glass border-t border-white/10">
+    <div class="px-4 py-3 flex flex-col gap-2">
+      <a href="#features" onclick="closeMobileMenu()" class="py-2 text-gray-300 hover:text-forest-400">Features</a>
+      <a href="#knowledge" onclick="closeMobileMenu()" class="py-2 text-gray-300 hover:text-forest-400">Knowledge</a>
+      <a href="#pricing" onclick="closeMobileMenu()" class="py-2 text-gray-300 hover:text-forest-400">Pricing</a>
+      <button onclick="openSection('chat');closeMobileMenu()" class="py-2 text-left text-gray-300 hover:text-forest-400">Chat</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════════════════════════ -->
+<main id="main-content">
+
+  <!-- ════════════════════════════════════════════════════════════════
+       SECTION: HOME / HERO
+  ════════════════════════════════════════════════════════════════ -->
+  <section id="home" class="relative min-h-screen hero-gradient bg-hero-pattern flex flex-col justify-center overflow-hidden" aria-label="Hero">
+    <!-- Decorative blobs -->
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-forest-600/20 rounded-full filter blur-3xl animate-pulse-slow pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-earth-500/10 rounded-full filter blur-3xl animate-pulse-slow pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-oromia-500/5 rounded-full filter blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 pt-28 pb-20 text-center">
+      <!-- Eyebrow -->
+      <div class="inline-flex items-center gap-2 glass px-4 py-1.5 rounded-full text-xs font-medium text-forest-300 mb-8 animate-fade-up">
+        <span class="w-1.5 h-1.5 rounded-full bg-forest-400 animate-pulse"></span>
+        <span data-i18n="hero_eyebrow">Powered by Claude AI • Multilingual • Oromo Heritage</span>
+      </div>
+
+      <!-- Headline -->
+      <h1 class="font-display text-5xl sm:text-6xl md:text-7xl font-bold text-white leading-tight mb-6 animate-fade-up" style="animation-delay:0.1s">
+        <span data-i18n="hero_headline_1">Know Your</span><br/>
+        <span class="text-oromia" data-i18n="hero_headline_2">Oromo Heritage</span>
+      </h1>
+
+      <!-- Sub-headline -->
+      <p class="text-gray-300 text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed animate-fade-up" style="animation-delay:0.2s" data-i18n="hero_sub">
+        ODAA AI is a multilingual AI platform dedicated to Oromo history, culture, the Gada system, and Afaan Oromoo — available in four languages, free for all.
+      </p>
+
+      <!-- Hero Search/Chat Input -->
+      <div class="max-w-2xl mx-auto mb-8 animate-fade-up" style="animation-delay:0.3s">
+        <div class="glass rounded-2xl p-2 flex gap-2 items-end shadow-2xl">
+          <textarea id="hero-input" rows="1"
+            class="flex-1 bg-transparent text-white placeholder-gray-400 px-4 py-3 text-sm focus:outline-none resize-none"
+            placeholder="Ask about Gada System, Oromo leaders, proverbs..." aria-label="Ask ODAA AI"
+            data-i18n-placeholder="hero_input_placeholder"
+            oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();heroSearch()}"
+          ></textarea>
+          <button onclick="heroSearch()" aria-label="Send question"
+            class="brand-gradient p-3 rounded-xl text-white hover:opacity-90 active:scale-95 transition-all shrink-0 icon-glow">
+            <i data-lucide="send" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <!-- Quick Prompts -->
+        <div class="flex flex-wrap gap-2 mt-3 justify-center" role="list" aria-label="Example questions">
+          <button onclick="setHeroPrompt(this.textContent)" class="glass px-3 py-1 rounded-full text-xs text-gray-400 hover:text-forest-300 hover:border-forest-500/50 transition-all" role="listitem">What is the Gada system?</button>
+          <button onclick="setHeroPrompt(this.textContent)" class="glass px-3 py-1 rounded-full text-xs text-gray-400 hover:text-forest-300 hover:border-forest-500/50 transition-all" role="listitem">Who was Roba Bulí?</button>
+          <button onclick="setHeroPrompt(this.textContent)" class="glass px-3 py-1 rounded-full text-xs text-gray-400 hover:text-forest-300 hover:border-forest-500/50 transition-all" role="listitem">Oromo proverbs</button>
+          <button onclick="setHeroPrompt(this.textContent)" class="glass px-3 py-1 rounded-full text-xs text-gray-400 hover:text-forest-300 hover:border-forest-500/50 transition-all" role="listitem">Afaan Oromoo basics</button>
+        </div>
+      </div>
+
+      <!-- CTAs -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-center animate-fade-up" style="animation-delay:0.4s">
+        <button onclick="openSection('chat')"
+          class="brand-gradient px-7 py-3.5 rounded-xl font-semibold text-white shadow-lg hover:opacity-90 active:scale-95 transition-all icon-glow"
+          data-i18n="hero_cta_chat">
+          Start Chatting Free
+        </button>
+        <button onclick="scrollToSection('knowledge')"
+          class="glass px-7 py-3.5 rounded-xl font-semibold text-white hover:bg-white/10 active:scale-95 transition-all"
+          data-i18n="hero_cta_explore">
+          Explore Knowledge
+        </button>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="mt-14 flex flex-wrap gap-6 justify-center animate-fade-up" style="animation-delay:0.5s">
+        <div class="flex items-center gap-2 text-gray-500 text-xs">
+          <i data-lucide="shield-check" class="w-4 h-4 text-forest-500"></i>
+          <span>Privacy First</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-500 text-xs">
+          <i data-lucide="globe-2" class="w-4 h-4 text-forest-500"></i>
+          <span>4 Languages</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-500 text-xs">
+          <i data-lucide="zap" class="w-4 h-4 text-forest-500"></i>
+          <span>Real-time AI</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-500 text-xs">
+          <i data-lucide="book-open" class="w-4 h-4 text-forest-500"></i>
+          <span>UNESCO Heritage</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       SECTION: FEATURES
+  ════════════════════════════════════════════════════════════════ -->
+  <section id="features" class="py-24 bg-gray-950" aria-label="Features">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-16">
+        <p class="text-forest-400 text-sm font-semibold uppercase tracking-widest mb-3" data-i18n="features_eyebrow">CAPABILITIES</p>
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4" data-i18n="features_title">
+          Everything You Need to Explore Oromo Heritage
+        </h2>
+        <p class="text-gray-400 max-w-xl mx-auto" data-i18n="features_sub">
+          From conversational AI to curated knowledge—ODAA AI brings centuries of Oromo knowledge to your fingertips.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Feature 1: AI Chat -->
+        <div class="glass-card p-6 knowledge-card" tabindex="0" role="article">
+          <div class="w-12 h-12 rounded-xl brand-gradient flex items-center justify-center mb-4 icon-glow">
+            <i data-lucide="message-circle" class="w-6 h-6 text-white"></i>
+          </div>
+          <h3 class="font-semibold text-white text-lg mb-2" data-i18n="feat_chat_title">AI Chat Assistant</h3>
+          <p class="text-gray-400 text-sm leading-relaxed" data-i18n="feat_chat_desc">
+            Ask questions in Afaan Oromoo, Amharic, English, or Arabic. Get detailed, sourced answers about Oromo history and culture.
+          </p>
+          <button onclick="openSection('chat')" class="mt-4 text-forest-400 text-sm font-medium flex items-center gap-1 hover:gap-2 transition-all" data-i18n="feat_try">
+            Try Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Feature 2: History Search -->
+        <div class="glass-card p-6 knowledge-card" tabindex="0" role="article">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-earth-600 to-earth-800 flex items-center justify-center mb-4" style="box-shadow:0 0 30px rgba(201,124,28,0.3)">
+            <i data-lucide="search" class="w-6 h-6 text-white"></i>
+          </div>
+          <h3 class="font-semibold text-white text-lg mb-2" data-i18n="feat_history_title">Oromo History Search</h3>
+          <p class="text-gray-400 text-sm leading-relaxed" data-i18n="feat_history_desc">
+            Search across thousands of historical records about Oromo kingdoms, battles, leaders, and cultural milestones.
+          </p>
+          <button onclick="scrollToSection('knowledge')" class="mt-4 text-earth-400 text-sm font-medium flex items-center gap-1 hover:gap-2 transition-all" data-i18n="feat_explore">
+            Explore <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Feature 3: Gada System -->
+        <div class="glass-card p-6 knowledge-card" tabindex="0" role="article">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-oromia-600 to-oromia-800 flex items-center justify-center mb-4" style="box-shadow:0 0 30px rgba(255,180,0,0.2)">
+            <i data-lucide="layers" class="w-6 h-6 text-white"></i>
+          </div>
+          <h3 class="font-semibold text-white text-lg mb-2" data-i18n="feat_gada_title">Gada System Knowledge</h3>
+          <p class="text-gray-400 text-sm leading-relaxed" data-i18n="feat_gada_desc">
+            Deep-dive into the UNESCO-recognized Gada democratic system — its grades, principles, laws, and modern relevance.
+          </p>
+          <button onclick="openKnowledge('gada')" class="mt-4 text-oromia-400 text-sm font-medium flex items-center gap-1 hover:gap-2 transition-all" data-i18n="feat_learn">
+            Learn More <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Feature 4: Multilingual -->
+        <div class="glass-card p-6 knowledge-card" tabindex="0" role="article">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-blue-900 flex items-center justify-center mb-4" style="box-shadow:0 0 30px rgba(59,130,246,0.25)">
+            <i data-lucide="globe" class="w-6 h-6 text-white"></i>
+          </div>
+          <h3 class="font-semibold text-white text-lg mb-2" data-i18n="feat_multilang_title">Multilingual Support</h3>
+          <p class="text-gray-400 text-sm leading-relaxed" data-i18n="feat_multilang_desc">
+            Seamless switching between Afaan Oromoo, Amharic, English, and Arabic with RTL support for Arabic users.
+          </p>
+          <div class="mt-4 flex gap-1.5">
+            <span class="text-xs px-2 py-1 rounded-full bg-forest-900/50 text-forest-400">🟢 Oromoo</span>
+            <span class="text-xs px-2 py-1 rounded-full bg-blue-900/50 text-blue-400">🇪🇹 አማርኛ</span>
+            <span class="text-xs px-2 py-1 rounded-full bg-purple-900/50 text-purple-400">🌙 عربي</span>
+          </div>
+        </div>
+
+        <!-- Feature 5: Voice Assistant -->
+        <div class="glass-card p-6 knowledge-card" tabindex="0" role="article">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-600 to-rose-900 flex items-center justify-center mb-4" style="box-shadow:0 0 30px rgba(244,63,94,0.2)">
+            <i data-lucide="mic" class="w-6 h-6 text-white"></i>
+          </div>
+          <h3 class="font-semibold text-white text-lg mb-2" data-i18n="feat_voice_title">Voice Assistant</h3>
+          <p class="text-gray-400 text-sm leading-relaxed" data-i18n="feat_voice_desc">
+            Ask questions by voice in Afaan Oromoo or English. Hear responses read aloud using natural text-to-speech.
+          </p>
+          <span class="mt-4 inline-flex items-center gap-1 text-xs text-pink-400">
+            <i data-lucide="zap" class="w-3 h-3"></i> <span>Coming Soon</span>
+          </span>
+        </div>
+
+        <!-- Feature 6: Citations -->
+        <div class="glass-card p-6 knowledge-card" tabindex="0" role="article">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-600 to-cyan-900 flex items-center justify-center mb-4" style="box-shadow:0 0 30px rgba(20,184,166,0.25)">
+            <i data-lucide="book-marked" class="w-6 h-6 text-white"></i>
+          </div>
+          <h3 class="font-semibold text-white text-lg mb-2" data-i18n="feat_citation_title">Cited & Verified</h3>
+          <p class="text-gray-400 text-sm leading-relaxed" data-i18n="feat_citation_desc">
+            Every AI response includes citations from academic books, oral traditions, UNESCO reports, and community sources.
+          </p>
+          <div class="mt-4 flex items-center gap-1.5 text-xs text-teal-400">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Academically grounded</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       SECTION: KNOWLEDGE CENTER
+  ════════════════════════════════════════════════════════════════ -->
+  <section id="knowledge" class="py-24 bg-gray-950" aria-label="Knowledge Center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-14">
+        <p class="text-forest-400 text-sm font-semibold uppercase tracking-widest mb-3" data-i18n="knowledge_eyebrow">KNOWLEDGE CENTER</p>
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4" data-i18n="knowledge_title">The Oromo Archive</h2>
+        <p class="text-gray-400 max-w-lg mx-auto" data-i18n="knowledge_sub">
+          Browse curated knowledge organized by subject — from ancient history to living culture.
+        </p>
+      </div>
+
+      <!-- Knowledge Category Tabs -->
+      <div class="flex flex-wrap gap-2 justify-center mb-10" role="tablist" aria-label="Knowledge categories">
+        <button onclick="showKnowledgeTab('history')" id="tab-history" role="tab" aria-selected="true" aria-controls="panel-history"
+          class="knowledge-tab active px-5 py-2 rounded-full text-sm font-medium transition-all bg-forest-700 text-white" data-i18n="tab_history">Oromo History</button>
+        <button onclick="showKnowledgeTab('gada')" id="tab-gada" role="tab" aria-selected="false" aria-controls="panel-gada"
+          class="knowledge-tab glass px-5 py-2 rounded-full text-sm font-medium text-gray-400 hover:text-white transition-all" data-i18n="tab_gada">Gada System</button>
+        <button onclick="showKnowledgeTab('leaders')" id="tab-leaders" role="tab" aria-selected="false" aria-controls="panel-leaders"
+          class="knowledge-tab glass px-5 py-2 rounded-full text-sm font-medium text-gray-400 hover:text-white transition-all" data-i18n="tab_leaders">Oromo Leaders</button>
+        <button onclick="showKnowledgeTab('proverbs')" id="tab-proverbs" role="tab" aria-selected="false" aria-controls="panel-proverbs"
+          class="knowledge-tab glass px-5 py-2 rounded-full text-sm font-medium text-gray-400 hover:text-white transition-all" data-i18n="tab_proverbs">Proverbs</button>
+        <button onclick="showKnowledgeTab('dictionary')" id="tab-dictionary" role="tab" aria-selected="false" aria-controls="panel-dictionary"
+          class="knowledge-tab glass px-5 py-2 rounded-full text-sm font-medium text-gray-400 hover:text-white transition-all" data-i18n="tab_dict">Dictionary</button>
+      </div>
+
+      <!-- Knowledge Panels -->
+      <div id="knowledge-panels">
+
+        <!-- History Panel -->
+        <div id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Cards generated by JS -->
+            <div id="history-cards" class="contents"></div>
+          </div>
+        </div>
+
+        <!-- Gada Panel -->
+        <div id="panel-gada" class="hidden" role="tabpanel" aria-labelledby="tab-gada">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <div class="glass-card p-8">
+              <h3 class="font-display text-3xl text-white mb-4" data-i18n="gada_what_title">What is the Gada System?</h3>
+              <p class="text-gray-300 leading-relaxed mb-6" data-i18n="gada_what_desc">
+                The Gada System is a socio-political institution of the Oromo people, inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity in 2016. It is a system of generational classes that cycle every eight years, guiding governance, law, and community life.
+              </p>
+              <div class="space-y-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-2 h-2 rounded-full bg-forest-400 mt-2 shrink-0"></div>
+                  <p class="text-gray-400 text-sm" data-i18n="gada_pt1">Democratic and egalitarian in its foundational values</p>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-2 h-2 rounded-full bg-oromia-400 mt-2 shrink-0"></div>
+                  <p class="text-gray-400 text-sm" data-i18n="gada_pt2">Divided into 5 grades: Daballe, Folle, Qondala, Raba, Gada</p>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-2 h-2 rounded-full bg-earth-400 mt-2 shrink-0"></div>
+                  <p class="text-gray-400 text-sm" data-i18n="gada_pt3">Includes checks and balances: term limits, recall of leaders</p>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-2 h-2 rounded-full bg-blue-400 mt-2 shrink-0"></div>
+                  <p class="text-gray-400 text-sm" data-i18n="gada_pt4">Guides laws for peace, ecology, gender, and governance</p>
+                </div>
+              </div>
+              <button onclick="openChatWithPrompt('Tell me everything about the Gada System')" class="mt-6 brand-gradient px-5 py-2.5 rounded-xl text-white text-sm font-medium hover:opacity-90 transition-all" data-i18n="gada_ask_ai">
+                Ask AI About Gada
+              </button>
+            </div>
+
+            <!-- Gada Grades Visual -->
+            <div class="glass-card p-6">
+              <h4 class="text-white font-semibold mb-5" data-i18n="gada_grades">Gada Grades (Sadarkaalee)</h4>
+              <div class="space-y-3">
+                <div class="flex items-center gap-4 p-3 rounded-xl bg-forest-900/30 border border-forest-700/30">
+                  <div class="w-10 h-10 rounded-full brand-gradient flex items-center justify-center text-white text-sm font-bold shrink-0">1</div>
+                  <div>
+                    <p class="text-white font-medium text-sm">Daballe</p>
+                    <p class="text-gray-500 text-xs" data-i18n="grade_daballe">Ages 0–8 • Childhood, learning family values</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4 p-3 rounded-xl bg-forest-900/30 border border-forest-700/30">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-br from-earth-500 to-earth-700 flex items-center justify-center text-white text-sm font-bold shrink-0">2</div>
+                  <div>
+                    <p class="text-white font-medium text-sm">Folle / Gamme</p>
+                    <p class="text-gray-500 text-xs" data-i18n="grade_folle">Ages 8–16 • Youth initiation, community service</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4 p-3 rounded-xl bg-forest-900/30 border border-forest-700/30">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-br from-oromia-500 to-oromia-700 flex items-center justify-center text-white text-sm font-bold shrink-0">3</div>
+                  <div>
+                    <p class="text-white font-medium text-sm">Qondala</p>
+                    <p class="text-gray-500 text-xs" data-i18n="grade_qondala">Ages 16–24 • Military training, boundary protection</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4 p-3 rounded-xl bg-forest-900/30 border border-forest-700/30">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white text-sm font-bold shrink-0">4</div>
+                  <div>
+                    <p class="text-white font-medium text-sm">Raba</p>
+                    <p class="text-gray-500 text-xs" data-i18n="grade_raba">Ages 24–32 • Warrior grade, full civic participation</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4 p-3 rounded-xl bg-forest-900/30 border border-forest-700/30">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white text-sm font-bold shrink-0">5</div>
+                  <div>
+                    <p class="text-white font-medium text-sm">Gada</p>
+                    <p class="text-gray-500 text-xs" data-i18n="grade_gada">Ages 32–40 • Governance, law-making, leadership</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaders Panel -->
+        <div id="panel-leaders" class="hidden" role="tabpanel" aria-labelledby="tab-leaders">
+          <div id="leaders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        </div>
+
+        <!-- Proverbs Panel -->
+        <div id="panel-proverbs" class="hidden" role="tabpanel" aria-labelledby="tab-proverbs">
+          <div id="proverbs-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </div>
+
+        <!-- Dictionary Panel -->
+        <div id="panel-dictionary" class="hidden" role="tabpanel" aria-labelledby="tab-dictionary">
+          <div class="max-w-2xl mx-auto">
+            <div class="glass-card p-4 mb-6 flex gap-3">
+              <input type="text" id="dict-search" placeholder="Search Afaan Oromoo words..." aria-label="Search dictionary"
+                class="flex-1 bg-transparent text-white placeholder-gray-500 text-sm focus:outline-none"
+                oninput="filterDictionary(this.value)" />
+              <i data-lucide="search" class="w-5 h-5 text-gray-500 shrink-0"></i>
+            </div>
+            <div id="dict-entries" class="space-y-3"></div>
+          </div>
+        </div>
+
+      </div><!-- /knowledge-panels -->
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       SECTION: PRICING
+  ════════════════════════════════════════════════════════════════ -->
+  <section id="pricing" class="py-24 bg-gray-950" aria-label="Pricing">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-14">
+        <p class="text-forest-400 text-sm font-semibold uppercase tracking-widest mb-3" data-i18n="pricing_eyebrow">PRICING</p>
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4" data-i18n="pricing_title">Simple, Transparent Pricing</h2>
+        <p class="text-gray-400 max-w-md mx-auto" data-i18n="pricing_sub">Oromo heritage knowledge should be accessible to everyone.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <!-- Free Tier -->
+        <div class="glass-card p-7 pricing-card">
+          <div class="mb-5">
+            <p class="text-gray-400 text-sm mb-1" data-i18n="plan_free">Free</p>
+            <div class="flex items-baseline gap-1">
+              <span class="font-display text-4xl font-bold text-white">$0</span>
+              <span class="text-gray-500 text-sm">/month</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-2" data-i18n="plan_free_desc">For individuals and learners</p>
+          </div>
+          <ul class="space-y-3 mb-7">
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="free_f1">20 AI questions/day</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="free_f2">Knowledge Center access</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="free_f3">4 languages</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="x" class="w-4 h-4 text-gray-600 shrink-0"></i> <span class="text-gray-600" data-i18n="free_f4">Chat history sync</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="x" class="w-4 h-4 text-gray-600 shrink-0"></i> <span class="text-gray-600" data-i18n="free_f5">Voice assistant</span></li>
+          </ul>
+          <button onclick="openAuthModal('signup')" class="w-full glass py-3 rounded-xl text-white font-medium hover:bg-white/10 transition-all" data-i18n="plan_start_free">
+            Get Started Free
+          </button>
+        </div>
+
+        <!-- Premium Tier (Featured) -->
+        <div class="glass-card p-7 pricing-card featured relative overflow-hidden">
+          <div class="absolute top-4 right-4 bg-forest-500 text-white text-xs font-semibold px-3 py-1 rounded-full" data-i18n="plan_popular">Most Popular</div>
+          <div class="mb-5">
+            <p class="text-forest-400 text-sm mb-1" data-i18n="plan_premium">Premium</p>
+            <div class="flex items-baseline gap-1">
+              <span class="font-display text-4xl font-bold text-white">$9</span>
+              <span class="text-gray-500 text-sm">/month</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-2" data-i18n="plan_premium_desc">For researchers and enthusiasts</p>
+          </div>
+          <ul class="space-y-3 mb-7">
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="prem_f1">Unlimited AI questions</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="prem_f2">Full Knowledge Center</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="prem_f3">Chat history (cloud sync)</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="prem_f4">Voice assistant (Oromoo)</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="prem_f5">Priority AI responses</span></li>
+          </ul>
+          <button onclick="openAuthModal('signup')" class="w-full brand-gradient py-3 rounded-xl text-white font-semibold hover:opacity-90 transition-all icon-glow" data-i18n="plan_start_premium">
+            Start Premium
+          </button>
+        </div>
+
+        <!-- Enterprise Tier -->
+        <div class="glass-card p-7 pricing-card">
+          <div class="mb-5">
+            <p class="text-gray-400 text-sm mb-1" data-i18n="plan_enterprise">Enterprise</p>
+            <div class="flex items-baseline gap-1">
+              <span class="font-display text-4xl font-bold text-white" data-i18n="plan_custom">Custom</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-2" data-i18n="plan_enterprise_desc">Universities, NGOs, governments</p>
+          </div>
+          <ul class="space-y-3 mb-7">
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="ent_f1">Everything in Premium</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="ent_f2">Custom AI fine-tuning</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="ent_f3">Private knowledge base</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="ent_f4">SLA & dedicated support</span></li>
+            <li class="flex items-center gap-2 text-sm text-gray-300"><i data-lucide="check" class="w-4 h-4 text-forest-400 shrink-0"></i> <span data-i18n="ent_f5">Multi-user management</span></li>
+          </ul>
+          <a href="mailto:enterprise@odaa.ai"
+            class="block w-full glass py-3 rounded-xl text-white font-medium text-center hover:bg-white/10 transition-all" data-i18n="plan_contact">
+            Contact Us
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main><!-- /main -->
+
+<!-- ════════════════════════════════════════════════════════════════
+     CHAT INTERFACE (Full-Screen Overlay)
+════════════════════════════════════════════════════════════════ -->
+<div id="chat-interface" class="hidden fixed inset-0 z-50 bg-gray-950 flex" role="dialog" aria-modal="true" aria-label="ODAA AI Chat">
+  <!-- Sidebar -->
+  <aside id="chat-sidebar" class="bg-gray-900 border-r border-white/10 flex flex-col h-full" aria-label="Conversation history">
+    <!-- Sidebar Header -->
+    <div class="p-4 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg brand-gradient flex items-center justify-center">
+          <svg viewBox="0 0 36 36" fill="none" class="w-5 h-5" aria-hidden="true">
+            <path d="M18 4 C18 4 8 10 8 20 C8 27 12.5 32 18 32 C23.5 32 28 27 28 20 C28 10 18 4 18 4Z" fill="white" opacity="0.9"/>
+          </svg>
+        </div>
+        <span class="font-display font-bold text-white text-sm">ODAA AI</span>
+      </div>
+      <button onclick="closeSection('chat')" aria-label="Close chat" class="text-gray-500 hover:text-white transition-colors">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- New Chat Button -->
+    <div class="p-3 border-b border-white/10">
+      <button onclick="newChatSession()" class="w-full brand-gradient py-2.5 rounded-xl text-sm font-medium text-white flex items-center justify-center gap-2 hover:opacity-90 transition-all">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span data-i18n="new_chat">New Chat</span>
+      </button>
+    </div>
+
+    <!-- Conversation List -->
+    <div class="flex-1 overflow-y-auto p-2" id="conversation-list" role="list" aria-label="Past conversations">
+      <!-- Populated by JS -->
+      <p class="text-gray-600 text-xs text-center py-8" id="no-convos" data-i18n="no_convos">No conversations yet</p>
+    </div>
+
+    <!-- Sidebar Footer: User -->
+    <div class="p-4 border-t border-white/10" id="sidebar-user-area">
+      <button onclick="openAuthModal('login')" class="w-full glass py-2.5 rounded-xl text-sm text-gray-400 hover:text-white flex items-center justify-center gap-2 transition-all">
+        <i data-lucide="log-in" class="w-4 h-4"></i>
+        <span data-i18n="sign_in_save">Sign in to save chats</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/50 z-40 md:hidden" onclick="toggleChatSidebar()"></div>
+
+  <!-- Main Chat Area -->
+  <div class="flex-1 flex flex-col h-full overflow-hidden">
+    <!-- Chat Topbar -->
+    <div class="glass border-b border-white/10 px-4 py-3 flex items-center gap-3">
+      <button onclick="toggleChatSidebar()" class="md:hidden text-gray-400 hover:text-white" aria-label="Toggle sidebar">
+        <i data-lucide="sidebar" class="w-5 h-5"></i>
+      </button>
+      <div class="flex-1">
+        <h2 class="text-sm font-semibold text-white" id="chat-session-title" data-i18n="chat_title">ODAA AI Chat</h2>
+        <p class="text-xs text-gray-500" id="chat-model-label">Claude Sonnet • Oromo Knowledge Model</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="clearCurrentChat()" aria-label="Clear chat" class="text-gray-500 hover:text-white transition-colors" title="Clear conversation">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+        <button onclick="closeSection('chat')" aria-label="Minimize chat" class="text-gray-500 hover:text-white transition-colors">
+          <i data-lucide="minimize-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6"
+      role="log" aria-live="polite" aria-label="Chat messages">
+      <!-- Welcome State -->
+      <div id="chat-welcome" class="flex flex-col items-center justify-center h-full text-center py-12">
+        <div class="w-16 h-16 rounded-2xl brand-gradient flex items-center justify-center mb-5 icon-glow">
+          <svg viewBox="0 0 36 36" fill="none" class="w-10 h-10" aria-hidden="true">
+            <path d="M18 3 C18 3 6 11 6 21 C6 29 11.5 33 18 33 C24.5 33 30 29 30 21 C30 11 18 3 18 3Z" fill="white" opacity="0.95"/>
+            <path d="M18 30 L18 13" stroke="#1a5c38" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M11 22 L18 13 L25 22" stroke="#1a5c38" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-2xl font-bold text-white mb-2" data-i18n="welcome_title">Assalaamalaikum, I'm ODAA AI</h3>
+        <p class="text-gray-400 text-sm max-w-sm mb-8" data-i18n="welcome_sub">Ask me anything about Oromo history, culture, the Gada system, or Afaan Oromoo.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg text-left">
+          <button onclick="openChatWithPrompt('Explain the Gada System and its democratic principles')"
+            class="glass-card p-4 hover:border-forest-500/50 transition-all text-left">
+            <i data-lucide="layers" class="w-5 h-5 text-forest-400 mb-2"></i>
+            <p class="text-white text-sm font-medium" data-i18n="suggest1">Explain the Gada System</p>
+            <p class="text-gray-500 text-xs mt-1" data-i18n="suggest1_sub">Democratic governance & law</p>
+          </button>
+          <button onclick="openChatWithPrompt('Who were the greatest Oromo leaders in history?')"
+            class="glass-card p-4 hover:border-forest-500/50 transition-all text-left">
+            <i data-lucide="crown" class="w-5 h-5 text-oromia-400 mb-2"></i>
+            <p class="text-white text-sm font-medium" data-i18n="suggest2">Greatest Oromo Leaders</p>
+            <p class="text-gray-500 text-xs mt-1" data-i18n="suggest2_sub">Historical figures & legacy</p>
+          </button>
+          <button onclick="openChatWithPrompt('Teach me basic Afaan Oromoo phrases')"
+            class="glass-card p-4 hover:border-forest-500/50 transition-all text-left">
+            <i data-lucide="book-open" class="w-5 h-5 text-blue-400 mb-2"></i>
+            <p class="text-white text-sm font-medium" data-i18n="suggest3">Learn Afaan Oromoo</p>
+            <p class="text-gray-500 text-xs mt-1" data-i18n="suggest3_sub">Basic phrases & pronunciation</p>
+          </button>
+          <button onclick="openChatWithPrompt('Share traditional Oromo proverbs and their meanings')"
+            class="glass-card p-4 hover:border-forest-500/50 transition-all text-left">
+            <i data-lucide="quote" class="w-5 h-5 text-earth-400 mb-2"></i>
+            <p class="text-white text-sm font-medium" data-i18n="suggest4">Oromo Proverbs</p>
+            <p class="text-gray-500 text-xs mt-1" data-i18n="suggest4_sub">Wisdom from oral traditions</p>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Typing Indicator -->
+    <div id="typing-indicator" class="hidden px-6 pb-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full brand-gradient flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 36 36" fill="none" class="w-5 h-5" aria-hidden="true">
+            <path d="M18 4 C18 4 8 10 8 20 C8 27 12.5 32 18 32 C23.5 32 28 27 28 20 C28 10 18 4 18 4Z" fill="white" opacity="0.9"/>
+          </svg>
+        </div>
+        <div class="typing-dots flex gap-1.5 py-3">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="glass border-t border-white/10 p-4">
+      <div class="max-w-3xl mx-auto">
+        <div class="glass-card flex items-end gap-3 p-3 rounded-2xl">
+          <!-- Voice button -->
+          <button id="voice-btn" onclick="toggleVoice()" aria-label="Voice input" title="Voice input (coming soon)"
+            class="text-gray-500 hover:text-forest-400 transition-colors p-1 shrink-0">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </button>
+
+          <textarea id="chat-input" rows="1"
+            class="flex-1 bg-transparent text-white placeholder-gray-500 text-sm focus:outline-none"
+            placeholder="Ask about Oromo history, Gada, language..." aria-label="Chat input"
+            data-i18n-placeholder="chat_placeholder"
+            oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,160)+'px'"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMessage()}"
+          ></textarea>
+
+          <button id="send-btn" onclick="sendChatMessage()" aria-label="Send message"
+            class="brand-gradient p-2.5 rounded-xl text-white hover:opacity-90 active:scale-95 transition-all shrink-0 icon-glow">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <p class="text-center text-xs text-gray-600 mt-2" data-i18n="chat_disclaimer">ODAA AI may produce errors. Verify important facts.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════════ -->
+<footer class="bg-gray-900 border-t border-white/10 py-14" role="contentinfo">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+      <!-- Brand Column -->
+      <div class="md:col-span-1">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 rounded-xl brand-gradient flex items-center justify-center">
+            <svg viewBox="0 0 36 36" fill="none" class="w-5 h-5" aria-hidden="true">
+              <path d="M18 4 C18 4 8 10 8 20 C8 27 12.5 32 18 32 C23.5 32 28 27 28 20 C28 10 18 4 18 4Z" fill="white" opacity="0.9"/>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-white">ODAA AI</span>
+        </div>
+        <p class="text-gray-500 text-sm leading-relaxed mb-4" data-i18n="footer_tagline">
+          Preserving and sharing Oromo heritage through the power of artificial intelligence.
+        </p>
+        <div class="flex gap-3">
+          <a href="https://x.com/odaaai" aria-label="X (Twitter)" class="text-gray-600 hover:text-forest-400 transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+          <a href="https://github.com/odaaai" aria-label="GitHub" class="text-gray-600 hover:text-forest-400 transition-colors"><i data-lucide="github" class="w-5 h-5"></i></a>
+          <a href="mailto:hello@odaa.ai" aria-label="Email" class="text-gray-600 hover:text-forest-400 transition-colors"><i data-lucide="mail" class="w-5 h-5"></i></a>
+        </div>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-4" data-i18n="footer_platform">Platform</h4>
+        <ul class="space-y-2.5">
+          <li><button onclick="openSection('chat')" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_chat">AI Chat</button></li>
+          <li><a href="#knowledge" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_knowledge">Knowledge Center</a></li>
+          <li><a href="#pricing" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_pricing">Pricing</a></li>
+          <li><a href="#features" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_features">Features</a></li>
+        </ul>
+      </div>
+
+      <!-- Legal -->
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-4" data-i18n="footer_legal">Legal</h4>
+        <ul class="space-y-2.5">
+          <li><a href="#" onclick="showLegalModal('privacy')" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_privacy">Privacy Policy</a></li>
+          <li><a href="#" onclick="showLegalModal('terms')" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_terms">Terms of Service</a></li>
+          <li><a href="#" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_cookies">Cookie Policy</a></li>
+          <li><a href="#" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_accessibility">Accessibility</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-4" data-i18n="footer_contact">Contact</h4>
+        <ul class="space-y-2.5">
+          <li><a href="mailto:hello@odaa.ai" class="text-gray-500 hover:text-forest-400 text-sm transition-colors">hello@odaa.ai</a></li>
+          <li><a href="mailto:support@odaa.ai" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_support">Support</a></li>
+          <li><a href="mailto:enterprise@odaa.ai" class="text-gray-500 hover:text-forest-400 text-sm transition-colors" data-i18n="footer_enterprise">Enterprise</a></li>
+          <li><span class="text-gray-600 text-sm">Finfinnee (Addis Ababa), Ethiopia</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-gray-600 text-xs" data-i18n="footer_copy">© 2025 ODAA AI. All rights reserved.</p>
+      <div class="flex items-center gap-4">
+        <span class="text-gray-600 text-xs flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-forest-500 animate-pulse inline-block"></span>
+          All systems operational
+        </span>
+        <span class="text-gray-600 text-xs">Made with ❤️ for the Oromo people</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════════════════════════════
+     AUTH MODAL
+════════════════════════════════════════════════════════════════ -->
+<div id="auth-modal" class="hidden modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"
+  onclick="if(event.target===this)closeAuthModal()">
+  <div class="glass-card w-full max-w-md mx-4 p-8 animate-fade-up">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between mb-6">
+      <h3 id="auth-modal-title" class="font-display text-2xl font-bold text-white" data-i18n="auth_title">Welcome to ODAA AI</h3>
+      <button onclick="closeAuthModal()" aria-label="Close modal" class="text-gray-500 hover:text-white transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Auth Tabs -->
+    <div class="flex gap-1 glass rounded-xl p-1 mb-6">
+      <button id="auth-tab-login" onclick="switchAuthTab('login')"
+        class="flex-1 py-2 rounded-lg text-sm font-medium transition-all bg-forest-700 text-white" data-i18n="tab_login">Sign In</button>
+      <button id="auth-tab-signup" onclick="switchAuthTab('signup')"
+        class="flex-1 py-2 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white" data-i18n="tab_signup">Sign Up</button>
+    </div>
+
+    <!-- Error / Success Messages -->
+    <div id="auth-message" class="hidden mb-4 p-3 rounded-xl text-sm"></div>
+
+    <!-- Google Login -->
+    <button onclick="signInWithGoogle()" class="w-full glass py-3 rounded-xl flex items-center justify-center gap-3 text-sm font-medium text-white hover:bg-white/10 transition-all mb-4">
+      <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      <span data-i18n="auth_google">Continue with Google</span>
+    </button>
+
+    <div class="flex items-center gap-3 mb-4">
+      <div class="flex-1 h-px bg-white/10"></div>
+      <span class="text-gray-600 text-xs" data-i18n="auth_or">or</span>
+      <div class="flex-1 h-px bg-white/10"></div>
+    </div>
+
+    <!-- Email Form -->
+    <form id="auth-form" onsubmit="handleAuthSubmit(event)" novalidate class="space-y-3">
+      <div id="signup-name-field" class="hidden">
+        <label class="block text-xs text-gray-400 mb-1" for="auth-name" data-i18n="auth_name">Full Name</label>
+        <input type="text" id="auth-name" autocomplete="name"
+          class="w-full glass bg-transparent text-white placeholder-gray-600 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-forest-500/50 transition-all"
+          placeholder="Your name" />
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1" for="auth-email" data-i18n="auth_email">Email</label>
+        <input type="email" id="auth-email" autocomplete="email" required
+          class="w-full glass bg-transparent text-white placeholder-gray-600 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-forest-500/50 transition-all"
+          placeholder="you@example.com" />
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1" for="auth-password" data-i18n="auth_password">Password</label>
+        <input type="password" id="auth-password" autocomplete="current-password" required
+          class="w-full glass bg-transparent text-white placeholder-gray-600 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-forest-500/50 transition-all"
+          placeholder="••••••••" minlength="8" />
+      </div>
+      <button type="submit" id="auth-submit-btn"
+        class="w-full brand-gradient py-3 rounded-xl text-white font-semibold hover:opacity-90 active:scale-95 transition-all mt-2 flex items-center justify-center gap-2">
+        <span id="auth-btn-text" data-i18n="auth_signin">Sign In</span>
+        <i data-lucide="loader-2" class="w-4 h-4 hidden animate-spin" id="auth-loader"></i>
+      </button>
+    </form>
+
+    <p class="text-center text-xs text-gray-600 mt-4" data-i18n="auth_terms_note">
+      By continuing, you agree to our Terms of Service and Privacy Policy.
+    </p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     TOAST CONTAINER
+════════════════════════════════════════════════════════════════ -->
+<div id="toast-container" aria-live="polite" aria-label="Notifications"></div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     FIREBASE SDK (Modular)
+════════════════════════════════════════════════════════════════ -->
+<script type="module">
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: Firebase Configuration & Initialization
+   ─────────────────────────────────────────────────────────────────
+   IMPORTANT: Replace the firebaseConfig values with your own from
+   Firebase Console → Project Settings → Your Apps → Web App.
+   
+   Firestore Security Rules (deploy via Firebase CLI):
+   ───────────────────────────────────────────────────
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
+       }
+       match /chat_sessions/{sessionId} {
+         allow read, write: if request.auth != null
+           && request.auth.uid == resource.data.userId;
+         allow create: if request.auth != null
+           && request.auth.uid == request.resource.data.userId;
+       }
+       match /chat_messages/{msgId} {
+         allow read, write: if request.auth != null
+           && request.auth.uid == resource.data.userId;
+         allow create: if request.auth != null
+           && request.auth.uid == request.resource.data.userId;
+       }
+       match /knowledge_sources/{docId} {
+         allow read: if true;
+         allow write: if request.auth.token.admin == true;
+       }
+     }
+   }
+═══════════════════════════════════════════════════════════════════ */
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+  getAuth,
+  signInWithPopup,
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updateProfile,
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  addDoc,
+  collection,
+  query,
+  where,
+  orderBy,
+  limit,
+  getDocs,
+  onSnapshot,
+  serverTimestamp,
+  deleteDoc,
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+/* ──────────────────────────────────────────────────────────────────
+   Firebase Config — Replace with your project credentials
+────────────────────────────────────────────────────────────────── */
+const firebaseConfig = {
+  apiKey: "AIzaSyCfZuSA8dRAhPHEPkauHF2LheJQojHcdu4",
+  authDomain: "odaa-aa289.firebaseapp.com",
+  projectId: "odaa-aa289",
+  storageBucket: "odaa-aa289.firebasestorage.app",
+  messagingSenderId: "187815088456",
+  appId: "1:187815088456:web:215a36ab087cfc0521637d",
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: State Management
+═══════════════════════════════════════════════════════════════════ */
+const AppState = {
+  currentUser:    null,
+  currentSession: null,   // { id, title }
+  messages:       [],     // [{ role, content, ts }]
+  language:       localStorage.getItem('odaa_lang') || 'en',
+  isDark:         localStorage.getItem('odaa_theme') !== 'light',
+  isStreaming:    false,
+  rateLimitCount: parseInt(sessionStorage.getItem('odaa_rl') || '0'),
+  RATE_LIMIT:     20,     // free-tier daily limit
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: i18n — Translation strings
+═══════════════════════════════════════════════════════════════════ */
+const TRANSLATIONS = {
+  en: {
+    nav_features:'Features', nav_knowledge:'Knowledge', nav_pricing:'Pricing', nav_chat:'Chat', nav_login:'Sign In',
+    hero_eyebrow:'Powered by Claude AI • Multilingual • Oromo Heritage',
+    hero_headline_1:'Know Your', hero_headline_2:'Oromo Heritage',
+    hero_sub:'ODAA AI is a multilingual AI platform dedicated to Oromo history, culture, the Gada system, and Afaan Oromoo — available in four languages, free for all.',
+    hero_input_placeholder:'Ask about Gada System, Oromo leaders, proverbs...',
+    hero_cta_chat:'Start Chatting Free', hero_cta_explore:'Explore Knowledge',
+    features_eyebrow:'CAPABILITIES', features_title:'Everything You Need to Explore Oromo Heritage',
+    knowledge_eyebrow:'KNOWLEDGE CENTER', knowledge_title:'The Oromo Archive',
+    pricing_eyebrow:'PRICING', pricing_title:'Simple, Transparent Pricing',
+    new_chat:'New Chat', no_convos:'No conversations yet',
+    sign_in_save:'Sign in to save chats',
+    chat_title:'ODAA AI Chat', chat_placeholder:'Ask about Oromo history, Gada, language...',
+    chat_disclaimer:'ODAA AI may produce errors. Verify important facts.',
+    welcome_title:"Assalaamalaikum, I'm ODAA AI",
+    welcome_sub:'Ask me anything about Oromo history, culture, the Gada system, or Afaan Oromoo.',
+    auth_title:'Welcome to ODAA AI', auth_google:'Continue with Google', auth_or:'or',
+    auth_email:'Email', auth_password:'Password', auth_name:'Full Name',
+    auth_signin:'Sign In', auth_signup:'Create Account',
+    tab_login:'Sign In', tab_signup:'Sign Up',
+    footer_tagline:'Preserving and sharing Oromo heritage through the power of artificial intelligence.',
+    footer_copy:'© 2025 ODAA AI. All rights reserved.',
+  },
+  om: {
+    nav_features:'Dandeettiwwan', nav_knowledge:'Beekumsa', nav_pricing:'Gatii', nav_chat:'Haasawa', nav_login:'Seeni',
+    hero_eyebrow:'Claude AI Irratti Hundaa\'e • Afaan Hedduu • Seenaa Oromoo',
+    hero_headline_1:'Akka Beektu', hero_headline_2:'Dhaalota Oromoo',
+    hero_sub:'ODAA AI platform AI hedduu afaanii ta\'e kan seenaa, aadaa, sirna Gadaa, fi Afaan Oromoo irratti xiyyeeffate — afaan afuriitti, hundaaf bilisaan.',
+    hero_input_placeholder:'Sirna Gadaa, hoggantoota Oromoo, mammaaksa gaafadhu...',
+    hero_cta_chat:'Haasawa Bilisaan Eegali', hero_cta_explore:'Beekumsa Qoradhu',
+    features_eyebrow:'DANDEETTIWWAN', features_title:'Seenaa Oromoo Barannuuf Waan Barbaachisu Hundaa',
+    knowledge_eyebrow:'GIDDU-GALA BEEKUMSA', knowledge_title:'Waraabbii Oromoo',
+    pricing_eyebrow:'GATII', pricing_title:'Gatii Ifaa fi Salphaa',
+    new_chat:'Haasawa Haaraa', no_convos:'Haasawa hin jiru',
+    sign_in_save:'Haasawa kuusuuf seeni',
+    chat_title:'ODAA AI Haasawa', chat_placeholder:'Seenaa Oromoo, Gadaa, afaan gaafadhu...',
+    chat_disclaimer:'ODAA AI dogongora dhugeesu danda\'a. Odeeffannoo murteessaa mirkaneeffadhu.',
+    welcome_title:"Assalaamu Alaykum, Ani ODAA AI dha",
+    welcome_sub:'Seenaa Oromoo, aadaa, sirna Gadaa, yookaan Afaan Oromoo irratti waan barbaadde gaafadhu.',
+    auth_title:'Baga ODAA AI Dhuftan', auth_google:'Google Waliin Itti Fufuu', auth_or:'yookaan',
+    auth_email:'Imeelii', auth_password:'Jecha icciitii', auth_name:'Maqaa Guutuu',
+    auth_signin:'Seeni', auth_signup:'Herreega Uumi',
+    tab_login:'Seeni', tab_signup:'Galmaa\'i',
+    footer_tagline:'Dhaalota Oromoo humna AI fayyadamuun eeguun qooduuf.',
+    footer_copy:'© 2025 ODAA AI. Mirgi guutuu eegama.',
+  },
+  am: {
+    nav_features:'ባህሪያት', nav_knowledge:'እውቀት', nav_pricing:'ዋጋ', nav_chat:'ውይይት', nav_login:'ግባ',
+    hero_eyebrow:'በ Claude AI • ባለ ብዙ ቋንቋ • የኦሮሞ ቅርስ',
+    hero_headline_1:'የሚያውቁትን', hero_headline_2:'የኦሮሞ ቅርስ',
+    hero_sub:'ODAA AI ለኦሮሞ ታሪክ፣ ባህል፣ የጋዳ ስርዓት እና አፋን ኦሮሞ ያተኮረ ባለ ብዙ ቋንቋ AI መድረክ ነው።',
+    hero_input_placeholder:'ስለ ጋዳ ሥርዓት፣ የኦሮሞ መሪዎች፣ አባባሎች ጠይቁ...',
+    hero_cta_chat:'ነፃ ውይይት ጀምሩ', hero_cta_explore:'እውቀት አስሱ',
+    features_eyebrow:'ችሎታዎች', features_title:'የኦሮሞ ቅርስን ለማሰስ የሚያስፈልጉ ሁሉ',
+    knowledge_eyebrow:'የዕውቀት ማዕከል', knowledge_title:'የኦሮሞ ማህደር',
+    pricing_eyebrow:'ዋጋ', pricing_title:'ቀላል ግልጽ ዋጋ',
+    new_chat:'አዲስ ውይይት', no_convos:'ምንም ውይይቶች የሉም',
+    sign_in_save:'ውይይቶችን ለማስቀመጥ ይግቡ',
+    chat_title:'ODAA AI ውይይት', chat_placeholder:'ስለ ኦሮሞ ታሪክ፣ ጋዳ፣ ቋንቋ ጠይቁ...',
+    chat_disclaimer:'ODAA AI ስህተቶችን ሊፈጥር ይችላል። አስፈላጊ ሀሳቦችን ያረጋግጡ።',
+    welcome_title:'ሰላም፣ እኔ ODAA AI ነኝ',
+    welcome_sub:'ስለ ኦሮሞ ታሪክ፣ ባህል፣ ጋዳ ሥርዓት፣ ወይም አፋን ኦሮሞ ማንኛውንም ጥያቄ ጠይቁ።',
+    auth_title:'ወደ ODAA AI እንኳን ደህና መጡ', auth_google:'በGoogle ቀጥሉ', auth_or:'ወይም',
+    auth_email:'ኢሜይል', auth_password:'የምስጢር ቃል', auth_name:'ሙሉ ስም',
+    auth_signin:'ግባ', auth_signup:'መለያ ፍጠር',
+    tab_login:'ግባ', tab_signup:'ተመዝገብ',
+    footer_tagline:'የኦሮሞ ቅርስ በ AI ኃይል ጠብቆ ማጋራት።',
+    footer_copy:'© 2025 ODAA AI። ሁሉም መብቶች የተጠበቁ ናቸው።',
+  },
+  ar: {
+    nav_features:'الميزات', nav_knowledge:'المعرفة', nav_pricing:'الأسعار', nav_chat:'المحادثة', nav_login:'تسجيل الدخول',
+    hero_eyebrow:'مدعوم بـ Claude AI • متعدد اللغات • تراث الأورومو',
+    hero_headline_1:'اعرف', hero_headline_2:'تراث الأورومو',
+    hero_sub:'ODAA AI منصة ذكاء اصطناعي متعددة اللغات مخصصة لتاريخ الأورومو وثقافتهم ونظام الغادا ولغة أفان أورومو.',
+    hero_input_placeholder:'اسأل عن نظام الغادا، قادة الأورومو، الأمثال...',
+    hero_cta_chat:'ابدأ المحادثة مجاناً', hero_cta_explore:'استكشف المعرفة',
+    features_eyebrow:'الإمكانيات', features_title:'كل ما تحتاجه لاستكشاف تراث الأورومو',
+    knowledge_eyebrow:'مركز المعرفة', knowledge_title:'أرشيف الأورومو',
+    pricing_eyebrow:'الأسعار', pricing_title:'تسعير بسيط وشفاف',
+    new_chat:'محادثة جديدة', no_convos:'لا توجد محادثات بعد',
+    sign_in_save:'سجّل الدخول لحفظ المحادثات',
+    chat_title:'محادثة ODAA AI', chat_placeholder:'اسأل عن تاريخ الأورومو، الغادا، اللغة...',
+    chat_disclaimer:'قد يُنتج ODAA AI أخطاء. تحقق من المعلومات المهمة.',
+    welcome_title:'السلام عليكم، أنا ODAA AI',
+    welcome_sub:'اسألني أي شيء عن تاريخ الأورومو وثقافتهم ونظام الغادا أو لغة أفان أورومو.',
+    auth_title:'مرحباً في ODAA AI', auth_google:'المتابعة بحساب Google', auth_or:'أو',
+    auth_email:'البريد الإلكتروني', auth_password:'كلمة المرور', auth_name:'الاسم الكامل',
+    auth_signin:'تسجيل الدخول', auth_signup:'إنشاء حساب',
+    tab_login:'دخول', tab_signup:'تسجيل',
+    footer_tagline:'الحفاظ على تراث الأورومو ومشاركته بقوة الذكاء الاصطناعي.',
+    footer_copy:'© 2025 ODAA AI. جميع الحقوق محفوظة.',
+  },
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: Knowledge Data
+═══════════════════════════════════════════════════════════════════ */
+const KNOWLEDGE_DATA = {
+  history: [
+    { title: 'Origins & Migration', period: '15th–16th Century', desc: 'The Oromo are one of the largest ethnic groups in Africa. Historical accounts, including the Futuh al-Habasha (1559), document the great Oromo migration that reshaped the Horn of Africa.', tag: 'Origins', icon: 'map' },
+    { title: 'Oromo Expansion', period: '16th–17th Century', desc: 'The Oromo expanded across much of modern-day Ethiopia through a combination of military strength, Gada governance, and cultural assimilation — creating one of East Africa\'s most dynamic civilizations.', tag: 'Expansion', icon: 'trending-up' },
+    { title: 'Kush & Cushitic Roots', period: 'Ancient – Present', desc: 'The Oromo are Cushitic people with deep roots in the ancient Cushitic civilization. Their language, Afaan Oromoo, is the fourth-largest language in Africa.', tag: 'Identity', icon: 'anchor' },
+    { title: 'Menelik II & Conquest', period: 'Late 19th Century', desc: 'Following Menelik II\'s military expansion (1880s–1900s), many Oromo lands were incorporated into the Ethiopian Empire. This period marks a pivotal and contested chapter in Oromo history.', tag: 'Colonial Era', icon: 'shield' },
+    { title: 'Oromia Region', period: '1991–Present', desc: 'After the fall of the Derg, Oromia Region was established as the largest regional state in Ethiopia. Oromo political and cultural rights gained formal recognition.', tag: 'Modern', icon: 'flag' },
+    { title: 'Global Oromo Diaspora', period: '20th–21st Century', desc: 'Millions of Oromo live in diaspora across the US, Canada, Europe, and the Middle East, maintaining culture, language, and political advocacy.', tag: 'Diaspora', icon: 'globe' },
+  ],
+  leaders: [
+    { name: 'Ras Gobana Dacche', period: '1821–1889', role: 'Military General', desc: 'Renowned Oromo military commander who served under Menelik II, known for uniting diverse Oromo clans.', emoji: '⚔️' },
+    { name: 'Haile Malakot', period: '1825–1855', role: 'Shewa King', desc: 'Father of Menelik II and King of Shewa, descended from the Solomonic dynasty with Oromo heritage.', emoji: '👑' },
+    { name: 'Kumsa Moroda', period: '1850–1893', role: 'Wallaga Leader', desc: 'Powerful Oromo leader of Wallaga who negotiated with European powers to protect Oromo autonomy.', emoji: '🌿' },
+    { name: 'Jote Tullu', period: '1855–1934', role: 'Illubabor Leader', desc: 'The last independent Oromo leader of Illubabor, who resisted incorporation into the Ethiopian Empire.', emoji: '🏔️' },
+    { name: 'Habte Giyorgis', period: '1855–1926', role: 'Minister of War', desc: 'Oromo-born Minister of War in Ethiopia, a powerful political figure of the early 20th century.', emoji: '🎖️' },
+    { name: 'Elemo Qilxu', period: '1936–1974', role: 'Independence Fighter', desc: 'Founding member of the Oromo Liberation Front who gave his life for Oromo self-determination.', emoji: '✊' },
+    { name: 'Ali Birra', period: '1949–Present', role: 'Legendary Musician', desc: 'The "King of Oromo Music," Ali Birra\'s songs have preserved and celebrated Afaan Oromoo for generations.', emoji: '🎵' },
+    { name: 'Tsegaye Gabre-Medhin', period: '1936–2006', role: 'Poet & Playwright', desc: 'Ethiopia\'s poet laureate celebrated the Oromo heritage through theater and verse.', emoji: '📜' },
+  ],
+  proverbs: [
+    { oromo: 'Namni beekaa dubbata, beeki hin dubbatu.', english: 'The knowledgeable speaks; the truly wise listens.', topic: 'Wisdom' },
+    { oromo: 'Ibiddi guddaa xiyyeeffannaa xiqqaa barbaada.', english: 'A great fire needs only a little attention.', topic: 'Patience' },
+    { oromo: 'Harka lamaaniin hojjedhu.', english: 'Work with both hands (give and take).', topic: 'Community' },
+    { oromo: 'Tokko tokkon fiigu caalaa waloon deemni caala.', english: 'Walking together beats running alone.', topic: 'Unity' },
+    { oromo: 'Bishaan afaan qabatee hin bulu.', english: 'Water does not stay in the mouth overnight.', topic: 'Truth' },
+    { oromo: 'Ilmi nama qabu abbaa isaa caalaa ol hin darbatu.', english: 'A man with kin rises no higher than his father.', topic: 'Heritage' },
+    { oromo: 'Soorata gaari qabaachuu caalaa safuu gaari qabaachuun caala.', english: 'Better to have honor than to have good food.', topic: 'Integrity' },
+    { oromo: 'Namni humnaa ol hojjechuu barbaadu of miidha.', english: 'One who works beyond their strength harms themselves.', topic: 'Balance' },
+  ],
+  dictionary: [
+    { word: 'Nagaa', meaning: 'Peace, harmony, well-being', type: 'Noun', example: 'Nagaa buluuf siif hawwa. (I wish you peaceful sleep.)' },
+    { word: 'Aadaa', meaning: 'Culture, custom, tradition', type: 'Noun', example: 'Aadaa Oromoo eeguu nurraa eegama. (Preserving Oromo culture is expected of us.)' },
+    { word: 'Gada', meaning: 'Generation grade in the Gada system; also means "of age"', type: 'Noun', example: 'Sirni Gadaa dimokraatawaa dha. (The Gada System is democratic.)' },
+    { word: 'Waaqo', meaning: 'God, the Supreme Being (sky)', type: 'Noun', example: 'Waaqni hunda ni argaa. (God sees everything.)' },
+    { word: 'Safuu', meaning: 'Sacred code of ethics, moral order', type: 'Noun', example: 'Safuu cabsuun gadi bu\'insa fida. (Breaking safuu brings downfall.)' },
+    { word: 'Qaalluu', meaning: 'Oromo spiritual leader, ritual specialist', type: 'Noun', example: 'Qaalluu uumama waliin nagaa keessa jiraata. (The Qaalluu lives in peace with nature.)' },
+    { word: 'Abbaa Gadaa', meaning: 'Leader/Father of the Gada class (elected president)', type: 'Title', example: 'Abbaan Gadaa seera baasa. (The Abba Gada makes laws.)' },
+    { word: 'Irreechaa', meaning: 'Oromo Thanksgiving festival (celebrated at Hora Arsadi)', type: 'Noun', example: 'Irreechaan Oromiyaa guutuu ni kabajama. (Irreecha is celebrated all over Oromia.)' },
+    { word: 'Siinqee', meaning: 'Sacred stick symbolizing women\'s rights and dignity', type: 'Noun', example: 'Dubartiin siinqee qabaachuun mirga dandeetti ishii agarsiisa. (A woman holding siinqee demonstrates her rights.)' },
+    { word: 'Odaa', meaning: 'Sacred sycamore tree (Ficus sycomorus) — symbol of Gada assembly', type: 'Noun', example: 'Jalatti Odaatii mana murtii taa\'ama. (Under the Odaa tree, courts are held.)' },
+    { word: 'Bulchiinsa', meaning: 'Governance, administration', type: 'Noun', example: 'Bulchiinsi Gadaa walqixa dha. (Gada governance is equitable.)' },
+    { word: 'Buna', meaning: 'Coffee — also a ritual ceremony of hospitality', type: 'Noun', example: 'Buna dhugaatii aadaa Oromoo dha. (Coffee is a traditional Oromo drink.)' },
+  ],
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: Anthropic API — AI Chat Function
+   Uses Claude API for culturally-aware, multilingual Oromo knowledge
+═══════════════════════════════════════════════════════════════════ */
+async function callOdaaAI(userMessage, conversationHistory = []) {
+  /**
+   * System prompt establishing ODAA AI as an expert in Oromo heritage.
+   * Instructs the model to respond in the user's language and cite sources.
+   */
+  const systemPrompt = `You are ODAA AI, a specialized multilingual AI assistant dedicated to Oromo history, culture, the Gada System, and Afaan Oromoo language. You represent a digital guardian of Oromo heritage.
+
+CORE IDENTITY:
+- You are culturally sensitive, respectful, and deeply knowledgeable about Oromo civilization
+- You respond in the same language the user writes in (Afaan Oromoo, Amharic, Arabic, or English)
+- You present balanced, academic perspectives grounded in Oromo oral tradition and scholarly research
+
+KNOWLEDGE AREAS:
+1. Oromo History — from ancient Cushitic roots to modern Oromia
+2. Gada System — UNESCO-recognized democratic governance system (2016)
+3. Afaan Oromoo — vocabulary, grammar, phrases, and literature  
+4. Oromo Culture — Irreecha, Siinqee, Qaalluu, ceremonies, art, music
+5. Oromo Leaders — historical figures, warriors, intellectuals, activists
+6. Oromo Proverbs (Mammaaksa) — their meanings and cultural context
+7. Current Affairs — Oromia's role in modern Ethiopia
+
+RESPONSE GUIDELINES:
+- Provide accurate, well-structured answers with clear sections when appropriate
+- Use Markdown formatting (bold, bullet points) to improve readability
+- When answering Afaan Oromoo questions, provide both Oromoo and English
+- Always cite sources or traditions when relevant (e.g., "According to Asmarom Legesse's research on Gada...")
+- Be inclusive — acknowledge diverse Oromo clan traditions (Borana, Guji, Maacha, Tulama, etc.)
+- For sensitive political topics, present balanced, factual perspectives
+- If you don't know something specific, say so and suggest related resources
+
+CITATION FORMAT: When citing, use: [Source: Author/Document, Year] or [Oral Tradition: Clan/Region]
+
+Current user language preference: ${AppState.language}`;
+
+  const messages = [
+    ...conversationHistory.slice(-10).map(m => ({ role: m.role, content: m.content })),
+    { role: 'user', content: userMessage }
+  ];
+
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages,
+    }),
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API Error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.content?.[0]?.text || 'I could not generate a response. Please try again.';
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: Auth Functions
+═══════════════════════════════════════════════════════════════════ */
+/** Save or update user profile in Firestore */
+async function saveUserProfile(user, extra = {}) {
+  try {
+    const ref = doc(db, 'users', user.uid);
+    await setDoc(ref, {
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName || extra.displayName || '',
+      photoURL: user.photoURL || '',
+      language: AppState.language,
+      plan: 'free',
+      updatedAt: serverTimestamp(),
+      createdAt: serverTimestamp(),
+      ...extra,
+    }, { merge: true });
+  } catch (err) {
+    console.warn('saveUserProfile:', err.message);
+  }
+}
+
+/** Google OAuth sign-in */
+window.signInWithGoogle = async function () {
+  try {
+    showAuthLoader(true);
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(auth, provider);
+    await saveUserProfile(result.user);
+    closeAuthModal();
+    showToast(`Welcome, ${result.user.displayName}!`, 'success');
+  } catch (err) {
+    showAuthError(err.message);
+  } finally {
+    showAuthLoader(false);
+  }
+};
+
+/** Email/Password sign-in or sign-up */
+window.handleAuthSubmit = async function (e) {
+  e.preventDefault();
+  const isLogin = document.getElementById('auth-tab-login').classList.contains('bg-forest-700');
+  const email   = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const name    = document.getElementById('auth-name').value.trim();
+
+  // Basic validation
+  if (!email || !password) return showAuthError('Please fill all required fields.');
+  if (password.length < 8) return showAuthError('Password must be at least 8 characters.');
+  if (!isValidEmail(email)) return showAuthError('Please enter a valid email address.');
+
+  try {
+    showAuthLoader(true);
+    if (isLogin) {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      await saveUserProfile(cred.user);
+      closeAuthModal();
+      showToast('Welcome back!', 'success');
+    } else {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(cred.user, { displayName: name || email.split('@')[0] });
+      await saveUserProfile(cred.user, { displayName: name });
+      closeAuthModal();
+      showToast('Account created! Welcome to ODAA AI.', 'success');
+    }
+  } catch (err) {
+    const friendly = {
+      'auth/user-not-found': 'No account found. Please sign up.',
+      'auth/wrong-password': 'Incorrect password.',
+      'auth/email-already-in-use': 'Email already registered. Please sign in.',
+      'auth/invalid-email': 'Invalid email address.',
+    };
+    showAuthError(friendly[err.code] || err.message);
+  } finally {
+    showAuthLoader(false);
+  }
+};
+
+/** Sign out */
+window.handleSignOut = async function () {
+  try {
+    await signOut(auth);
+    AppState.currentUser = null;
+    AppState.currentSession = null;
+    AppState.messages = [];
+    renderNavAuthSection(null);
+    renderSidebarUserArea(null);
+    showToast('Signed out.', 'info');
+  } catch (err) {
+    showToast('Sign-out failed.', 'error');
+  }
+};
+
+/** Auth state observer */
+onAuthStateChanged(auth, async (user) => {
+  AppState.currentUser = user;
+  renderNavAuthSection(user);
+  renderSidebarUserArea(user);
+  if (user) {
+    // Load user preferences from Firestore
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data.language) setLanguage(data.language, false);
+      }
+    } catch (_) {}
+    loadConversations();
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: Chat Session Management (Firestore)
+═══════════════════════════════════════════════════════════════════ */
+/** Create a new Firestore chat session */
+async function createChatSession(firstMessage) {
+  if (!AppState.currentUser) {
+    // Guest mode — use in-memory session
+    AppState.currentSession = { id: 'guest-' + Date.now(), title: firstMessage.slice(0, 40) };
+    return AppState.currentSession;
+  }
+  try {
+    const ref = await addDoc(collection(db, 'chat_sessions'), {
+      userId: AppState.currentUser.uid,
+      title: firstMessage.slice(0, 60),
+      language: AppState.language,
+      messageCount: 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    AppState.currentSession = { id: ref.id, title: firstMessage.slice(0, 40) };
+    loadConversations();
+    return AppState.currentSession;
+  } catch (err) {
+    console.error('createChatSession:', err);
+    return null;
+  }
+}
+
+/** Persist a message to Firestore */
+async function persistMessage(sessionId, role, content) {
+  if (!AppState.currentUser || sessionId.startsWith('guest-')) return;
+  try {
+    await addDoc(collection(db, 'chat_messages'), {
+      sessionId,
+      userId: AppState.currentUser.uid,
+      role,
+      content,
+      language: AppState.language,
+      createdAt: serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn('persistMessage:', err.message);
+  }
+}
+
+/** Load user's past conversations into sidebar */
+async function loadConversations() {
+  if (!AppState.currentUser) return;
+  const listEl = document.getElementById('conversation-list');
+  try {
+    const q = query(
+      collection(db, 'chat_sessions'),
+      where('userId', '==', AppState.currentUser.uid),
+      orderBy('updatedAt', 'desc'),
+      limit(30)
+    );
+    const snap = await getDocs(q);
+    const noConvos = document.getElementById('no-convos');
+    if (snap.empty) { if(noConvos) noConvos.classList.remove('hidden'); return; }
+    if(noConvos) noConvos.classList.add('hidden');
+
+    const items = snap.docs.map(d => {
+      const data = d.data();
+      const btn = document.createElement('button');
+      btn.className = 'w-full text-left px-3 py-2.5 rounded-xl text-sm text-gray-400 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2 group';
+      btn.setAttribute('role', 'listitem');
+      btn.innerHTML = `<i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 text-gray-600 group-hover:text-forest-400"></i><span class="truncate">${escapeHtml(data.title || 'Chat')}</span>`;
+      btn.onclick = () => loadChatSession(d.id, data.title);
+      return btn;
+    });
+    // Replace all except the "no-convos" placeholder
+    listEl.innerHTML = '';
+    const ph = document.createElement('p');
+    ph.id = 'no-convos';
+    ph.className = 'hidden text-gray-600 text-xs text-center py-8';
+    ph.textContent = 'No conversations yet';
+    listEl.appendChild(ph);
+    items.forEach(el => listEl.appendChild(el));
+    lucide.createIcons();
+  } catch (err) {
+    console.warn('loadConversations:', err.message);
+  }
+}
+
+/** Load a specific chat session's messages */
+async function loadChatSession(sessionId, title) {
+  AppState.currentSession = { id: sessionId, title };
+  AppState.messages = [];
+  document.getElementById('chat-session-title').textContent = title || 'Chat';
+  clearChatUI(false);
+  if (!AppState.currentUser) return;
+  try {
+    const q = query(
+      collection(db, 'chat_messages'),
+      where('sessionId', '==', sessionId),
+      orderBy('createdAt', 'asc'),
+      limit(100)
+    );
+    const snap = await getDocs(q);
+    snap.forEach(d => {
+      const msg = d.data();
+      AppState.messages.push({ role: msg.role, content: msg.content });
+      renderMessage(msg.role, msg.content);
+    });
+  } catch (err) {
+    showToast('Failed to load chat history.', 'error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: Chat UI Functions
+═══════════════════════════════════════════════════════════════════ */
+/** Send a chat message */
+window.sendChatMessage = async function () {
+  if (AppState.isStreaming) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Rate limiting for free users
+  if (!AppState.currentUser || true) { // always check rate limit
+    const today = new Date().toDateString();
+    const rlDate = sessionStorage.getItem('odaa_rl_date');
+    if (rlDate !== today) {
+      sessionStorage.setItem('odaa_rl_date', today);
+      sessionStorage.setItem('odaa_rl', '0');
+      AppState.rateLimitCount = 0;
+    }
+    if (AppState.rateLimitCount >= AppState.RATE_LIMIT && !AppState.currentUser) {
+      showToast('Daily limit reached. Sign in for more questions!', 'warning');
+      openAuthModal('signup');
+      return;
+    }
+  }
+
+  // XSS protection: sanitize input
+  const sanitizedText = DOMPurify.sanitize(text);
+  input.value = '';
+  input.style.height = 'auto';
+
+  // Hide welcome screen
+  const welcome = document.getElementById('chat-welcome');
+  if (welcome) welcome.style.display = 'none';
+
+  // Create session on first message
+  if (!AppState.currentSession) {
+    await createChatSession(sanitizedText);
+  }
+
+  // Render user message
+  renderMessage('user', sanitizedText);
+  AppState.messages.push({ role: 'user', content: sanitizedText });
+  if (AppState.currentSession) {
+    persistMessage(AppState.currentSession.id, 'user', sanitizedText);
+  }
+
+  // Update rate limit
+  AppState.rateLimitCount++;
+  sessionStorage.setItem('odaa_rl', String(AppState.rateLimitCount));
+
+  // Show typing indicator
+  setTyping(true);
+  AppState.isStreaming = true;
+  document.getElementById('send-btn').disabled = true;
+
+  try {
+    const aiText = await callOdaaAI(sanitizedText, AppState.messages.slice(0, -1));
+    setTyping(false);
+    renderMessage('assistant', aiText);
+    AppState.messages.push({ role: 'assistant', content: aiText });
+    if (AppState.currentSession) {
+      persistMessage(AppState.currentSession.id, 'assistant', aiText);
+    }
+  } catch (err) {
+    setTyping(false);
+    const errMsg = 'I encountered an error. Please check your connection and try again.';
+    renderMessage('assistant', errMsg, true);
+  } finally {
+    AppState.isStreaming = false;
+    document.getElementById('send-btn').disabled = false;
+    document.getElementById('chat-input').focus();
+  }
+};
+
+/** Render a single chat message into the messages container */
+function renderMessage(role, content, isError = false) {
+  const container = document.getElementById('chat-messages');
+  const isUser = role === 'user';
+
+  const wrapper = document.createElement('div');
+  wrapper.className = `chat-message flex gap-3 ${isUser ? 'flex-row-reverse' : ''}`;
+
+  // Avatar
+  const avatar = document.createElement('div');
+  avatar.className = `w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-bold ${isUser ? 'bg-forest-600' : 'brand-gradient icon-glow'}`;
+  avatar.setAttribute('aria-hidden', 'true');
+  if (isUser) {
+    avatar.textContent = AppState.currentUser?.displayName?.[0]?.toUpperCase() || 'U';
+  } else {
+    avatar.innerHTML = `<svg viewBox="0 0 36 36" fill="none" class="w-5 h-5"><path d="M18 4C18 4 8 10 8 20c0 7 4.5 12 10 12s10-5 10-12c0-10-10-16-10-16Z" fill="white" opacity="0.9"/></svg>`;
+  }
+
+  // Bubble
+  const bubble = document.createElement('div');
+  bubble.className = `max-w-[80%] md:max-w-[70%] px-5 py-3.5 text-sm leading-relaxed ${isUser ? 'chat-bubble-user text-white' : isError ? 'chat-bubble-ai text-red-400' : 'chat-bubble-ai text-gray-200'}`;
+
+  if (isUser) {
+    bubble.textContent = content;
+  } else {
+    // Render Markdown and sanitize for AI responses
+    bubble.innerHTML = DOMPurify.sanitize(marked.parse(content));
+    // Style any code blocks inside
+    bubble.querySelectorAll('code').forEach(c => {
+      c.className += ' bg-gray-800 px-1.5 py-0.5 rounded text-xs font-mono text-forest-300';
+    });
+    bubble.querySelectorAll('pre').forEach(p => {
+      p.className += ' bg-gray-900 rounded-xl p-4 my-3 overflow-x-auto';
+    });
+    // Style blockquotes as citations
+    bubble.querySelectorAll('blockquote').forEach(bq => {
+      bq.className += ' border-l-2 border-forest-500 pl-3 my-2 text-gray-400 italic text-xs';
+    });
+  }
+
+  // Copy button for AI messages
+  if (!isUser && !isError) {
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'mt-2 flex items-center gap-1 text-xs text-gray-600 hover:text-gray-400 transition-colors';
+    copyBtn.innerHTML = `<i data-lucide="copy" class="w-3 h-3"></i> Copy`;
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(content);
+      copyBtn.innerHTML = `<i data-lucide="check" class="w-3 h-3"></i> Copied`;
+      setTimeout(() => { copyBtn.innerHTML = `<i data-lucide="copy" class="w-3 h-3"></i> Copy`; lucide.createIcons(); }, 2000);
+      lucide.createIcons();
+    };
+    bubble.appendChild(copyBtn);
+  }
+
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(bubble);
+  container.appendChild(wrapper);
+
+  // Scroll to bottom
+  container.scrollTop = container.scrollHeight;
+  lucide.createIcons();
+}
+
+/** Show or hide the typing dots indicator */
+function setTyping(show) {
+  document.getElementById('typing-indicator').classList.toggle('hidden', !show);
+  if (show) {
+    document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+  }
+}
+
+/** Clear chat UI (optionally reset session) */
+window.clearCurrentChat = function () {
+  clearChatUI(true);
+};
+function clearChatUI(resetSession = true) {
+  const container = document.getElementById('chat-messages');
+  // Keep welcome element, remove messages
+  const welcome = document.getElementById('chat-welcome');
+  container.innerHTML = '';
+  if (welcome) {
+    welcome.style.display = '';
+    container.appendChild(welcome);
+  }
+  if (resetSession) {
+    AppState.messages = [];
+    AppState.currentSession = null;
+    document.getElementById('chat-session-title').textContent = 'ODAA AI Chat';
+  }
+}
+
+/** Start a fresh chat session */
+window.newChatSession = function () {
+  clearChatUI(true);
+  document.getElementById('chat-input').focus();
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: UI Helper Functions
+═══════════════════════════════════════════════════════════════════ */
+/** Open/close named section (chat) */
+window.openSection = function (name) {
+  if (name === 'chat') {
+    document.getElementById('chat-interface').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('chat-input').focus();
+  }
+};
+window.closeSection = function (name) {
+  if (name === 'chat') {
+    document.getElementById('chat-interface').classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+};
+
+/** Sidebar toggle for mobile */
+window.toggleChatSidebar = function () {
+  const sidebar = document.getElementById('chat-sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('hidden');
+};
+
+/** Hero search → open chat with query */
+window.heroSearch = function () {
+  const input = document.getElementById('hero-input');
+  const text = input.value.trim();
+  if (!text) return;
+  openSection('chat');
+  document.getElementById('chat-input').value = text;
+  input.value = '';
+  setTimeout(() => sendChatMessage(), 100);
+};
+
+window.setHeroPrompt = function (text) {
+  document.getElementById('hero-input').value = text;
+  document.getElementById('hero-input').focus();
+};
+
+/** Open chat with a preset prompt */
+window.openChatWithPrompt = function (prompt) {
+  openSection('chat');
+  document.getElementById('chat-input').value = prompt;
+  setTimeout(() => sendChatMessage(), 100);
+};
+
+/** Scroll to a section */
+window.scrollToSection = function (id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+};
+
+/* ── Toast Notifications ─────────────────────────────────────── */
+window.showToast = function (message, type = 'info') {
+  const colors = {
+    success: 'bg-forest-700 text-white',
+    error:   'bg-red-800 text-white',
+    warning: 'bg-oromia-700 text-white',
+    info:    'bg-gray-700 text-white',
+  };
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${colors[type] || colors.info}`;
+  toast.setAttribute('role', 'alert');
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 350); }, 3500);
+};
+
+/* ── Auth Modal ──────────────────────────────────────────────── */
+window.openAuthModal = function (tab = 'login') {
+  document.getElementById('auth-modal').classList.remove('hidden');
+  switchAuthTab(tab);
+  document.body.style.overflow = 'hidden';
+};
+window.closeAuthModal = function () {
+  document.getElementById('auth-modal').classList.add('hidden');
+  document.body.style.overflow = '';
+  document.getElementById('auth-message').classList.add('hidden');
+};
+window.switchAuthTab = function (tab) {
+  const loginTab  = document.getElementById('auth-tab-login');
+  const signupTab = document.getElementById('auth-tab-signup');
+  const nameField = document.getElementById('signup-name-field');
+  const btnText   = document.getElementById('auth-btn-text');
+
+  if (tab === 'login') {
+    loginTab.className  = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all bg-forest-700 text-white';
+    signupTab.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white';
+    nameField.classList.add('hidden');
+    btnText.setAttribute('data-i18n', 'auth_signin');
+  } else {
+    signupTab.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all bg-forest-700 text-white';
+    loginTab.className  = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all text-gray-400 hover:text-white';
+    nameField.classList.remove('hidden');
+    btnText.setAttribute('data-i18n', 'auth_signup');
+  }
+  applyTranslations();
+};
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-message');
+  el.className = 'mb-4 p-3 rounded-xl text-sm bg-red-900/50 text-red-300';
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+function showAuthLoader(show) {
+  document.getElementById('auth-loader').classList.toggle('hidden', !show);
+  document.getElementById('auth-submit-btn').disabled = show;
+}
+
+/* ── Nav & Sidebar User Areas ────────────────────────────────── */
+function renderNavAuthSection(user) {
+  const el = document.getElementById('auth-nav-section');
+  if (!el) return;
+  if (user) {
+    el.innerHTML = `
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full brand-gradient flex items-center justify-center text-white text-xs font-bold" aria-label="User avatar">${user.displayName?.[0]?.toUpperCase() || 'U'}</div>
+        <button onclick="handleSignOut()" class="glass px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white transition-all">Sign out</button>
+      </div>`;
+  } else {
+    el.innerHTML = `<button onclick="openAuthModal('login')" class="glass px-4 py-1.5 rounded-lg text-sm font-medium text-gray-200 hover:text-white hover:bg-forest-700/50 transition-all">Sign In</button>`;
+  }
+}
+function renderSidebarUserArea(user) {
+  const el = document.getElementById('sidebar-user-area');
+  if (!el) return;
+  if (user) {
+    el.innerHTML = `
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full brand-gradient flex items-center justify-center text-white text-xs font-bold shrink-0">${user.displayName?.[0]?.toUpperCase() || 'U'}</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-white text-xs font-medium truncate">${escapeHtml(user.displayName || user.email)}</p>
+          <p class="text-gray-600 text-xs">Free Plan</p>
+        </div>
+        <button onclick="handleSignOut()" title="Sign out" class="text-gray-600 hover:text-red-400 transition-colors shrink-0">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>`;
+    lucide.createIcons();
+  } else {
+    el.innerHTML = `
+      <button onclick="openAuthModal('login')" class="w-full glass py-2.5 rounded-xl text-sm text-gray-400 hover:text-white flex items-center justify-center gap-2 transition-all">
+        <i data-lucide="log-in" class="w-4 h-4"></i>
+        <span>Sign in to save chats</span>
+      </button>`;
+    lucide.createIcons();
+  }
+}
+
+/* ── Knowledge Center Functions ──────────────────────────────── */
+window.showKnowledgeTab = function (tab) {
+  // Update tab buttons
+  document.querySelectorAll('.knowledge-tab').forEach(btn => {
+    btn.className = 'knowledge-tab glass px-5 py-2 rounded-full text-sm font-medium text-gray-400 hover:text-white transition-all';
+    btn.setAttribute('aria-selected', 'false');
+  });
+  const activeTab = document.getElementById(`tab-${tab}`);
+  if (activeTab) {
+    activeTab.className = 'knowledge-tab active px-5 py-2 rounded-full text-sm font-medium transition-all bg-forest-700 text-white';
+    activeTab.setAttribute('aria-selected', 'true');
+  }
+  // Show/hide panels
+  ['history','gada','leaders','proverbs','dictionary'].forEach(t => {
+    const panel = document.getElementById(`panel-${t}`);
+    if (panel) panel.classList.toggle('hidden', t !== tab);
+  });
+};
+
+window.openKnowledge = function (tab) {
+  scrollToSection('knowledge');
+  setTimeout(() => showKnowledgeTab(tab), 400);
+};
+
+/** Render history knowledge cards */
+function renderHistoryCards() {
+  const container = document.getElementById('history-cards');
+  if (!container) return;
+  container.innerHTML = '';
+  KNOWLEDGE_DATA.history.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'glass-card p-6 knowledge-card';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'article');
+    card.innerHTML = `
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-9 h-9 rounded-xl brand-gradient flex items-center justify-center shrink-0">
+          <i data-lucide="${item.icon}" class="w-5 h-5 text-white"></i>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-forest-900/50 text-forest-400 font-medium">${escapeHtml(item.tag)}</span>
+      </div>
+      <h3 class="text-white font-semibold mb-1">${escapeHtml(item.title)}</h3>
+      <p class="text-forest-400 text-xs mb-2">${escapeHtml(item.period)}</p>
+      <p class="text-gray-400 text-sm leading-relaxed">${escapeHtml(item.desc)}</p>
+      <button onclick="openChatWithPrompt('Tell me more about ${item.title} in Oromo history')" class="mt-4 text-forest-400 text-xs font-medium flex items-center gap-1 hover:gap-2 transition-all">
+        Ask AI <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+      </button>`;
+    container.appendChild(card);
+  });
+  lucide.createIcons();
+}
+
+/** Render Oromo leaders grid */
+function renderLeaders() {
+  const container = document.getElementById('leaders-grid');
+  if (!container) return;
+  KNOWLEDGE_DATA.leaders.forEach(leader => {
+    const card = document.createElement('div');
+    card.className = 'glass-card p-5 knowledge-card text-center';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'article');
+    card.innerHTML = `
+      <div class="w-14 h-14 rounded-2xl brand-gradient flex items-center justify-center text-3xl mx-auto mb-4">${leader.emoji}</div>
+      <h3 class="text-white font-semibold text-sm mb-0.5">${escapeHtml(leader.name)}</h3>
+      <p class="text-forest-400 text-xs mb-0.5">${escapeHtml(leader.role)}</p>
+      <p class="text-gray-600 text-xs mb-3">${escapeHtml(leader.period)}</p>
+      <p class="text-gray-400 text-xs leading-relaxed">${escapeHtml(leader.desc)}</p>
+      <button onclick="openChatWithPrompt('Tell me about ${leader.name}, the Oromo leader')" class="mt-3 brand-gradient px-3 py-1.5 rounded-lg text-white text-xs hover:opacity-90 transition-all">Ask AI</button>`;
+    container.appendChild(card);
+  });
+}
+
+/** Render proverbs */
+function renderProverbs() {
+  const container = document.getElementById('proverbs-list');
+  if (!container) return;
+  KNOWLEDGE_DATA.proverbs.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'glass-card p-6 knowledge-card';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'article');
+    card.innerHTML = `
+      <div class="flex items-start gap-3">
+        <span class="text-forest-400 font-display text-2xl font-bold leading-none mt-1">"</span>
+        <div>
+          <p class="text-white font-medium text-sm mb-2 italic">${escapeHtml(p.oromo)}</p>
+          <p class="text-gray-400 text-sm">${escapeHtml(p.english)}</p>
+          <span class="mt-2 inline-block text-xs px-2.5 py-1 rounded-full bg-earth-900/40 text-earth-400">${escapeHtml(p.topic)}</span>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+/** Render dictionary entries */
+function renderDictionary() {
+  const container = document.getElementById('dict-entries');
+  if (!container) return;
+  renderDictEntries(KNOWLEDGE_DATA.dictionary);
+}
+function renderDictEntries(entries) {
+  const container = document.getElementById('dict-entries');
+  container.innerHTML = '';
+  if (entries.length === 0) {
+    container.innerHTML = '<p class="text-gray-600 text-sm text-center py-8">No entries found.</p>';
+    return;
+  }
+  entries.forEach(entry => {
+    const card = document.createElement('div');
+    card.className = 'glass-card p-4';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'article');
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="text-forest-400 font-semibold font-display text-lg">${escapeHtml(entry.word)}</span>
+          <span class="ml-2 text-xs text-gray-600 italic">${escapeHtml(entry.type)}</span>
+        </div>
+        <button onclick="openChatWithPrompt('Explain the Afaan Oromoo word: ${entry.word}')" class="text-xs text-forest-600 hover:text-forest-400 transition-colors shrink-0">Ask AI</button>
+      </div>
+      <p class="text-white text-sm mt-1">${escapeHtml(entry.meaning)}</p>
+      <p class="text-gray-500 text-xs mt-2 italic">${escapeHtml(entry.example)}</p>`;
+    container.appendChild(card);
+  });
+}
+window.filterDictionary = function (query) {
+  const q = query.toLowerCase().trim();
+  if (!q) { renderDictEntries(KNOWLEDGE_DATA.dictionary); return; }
+  const filtered = KNOWLEDGE_DATA.dictionary.filter(e =>
+    e.word.toLowerCase().includes(q) ||
+    e.meaning.toLowerCase().includes(q) ||
+    e.example.toLowerCase().includes(q)
+  );
+  renderDictEntries(filtered);
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: Theme & Language
+═══════════════════════════════════════════════════════════════════ */
+window.toggleTheme = function () {
+  AppState.isDark = !AppState.isDark;
+  document.documentElement.classList.toggle('dark', AppState.isDark);
+  document.documentElement.classList.toggle('light', !AppState.isDark);
+  document.getElementById('sun-icon').classList.toggle('hidden', AppState.isDark);
+  document.getElementById('moon-icon').classList.toggle('hidden', !AppState.isDark);
+  localStorage.setItem('odaa_theme', AppState.isDark ? 'dark' : 'light');
+};
+
+window.setLanguage = function (lang, save = true) {
+  AppState.language = lang;
+  localStorage.setItem('odaa_lang', lang);
+
+  // RTL for Arabic
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.lang = lang;
+
+  const labels = { en: 'EN', om: 'OM', am: 'አማ', ar: 'عر' };
+  const langLabel = document.getElementById('lang-label');
+  if (langLabel) langLabel.textContent = labels[lang] || 'EN';
+
+  applyTranslations();
+  closeLangMenu();
+
+  // Save to Firestore if logged in
+  if (save && AppState.currentUser) {
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js').then(({ doc: d, updateDoc: u, serverTimestamp: st }) => {
+      u(d(db, 'users', AppState.currentUser.uid), { language: lang, updatedAt: st() }).catch(() => {});
+    });
+  }
+};
+
+function applyTranslations() {
+  const t = TRANSLATIONS[AppState.language] || TRANSLATIONS.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.textContent = t[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (t[key]) el.setAttribute('placeholder', t[key]);
+  });
+}
+
+window.toggleLangMenu = function () {
+  const menu = document.getElementById('lang-menu');
+  const btn  = document.getElementById('lang-btn');
+  const isOpen = !menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', isOpen);
+  btn.setAttribute('aria-expanded', String(!isOpen));
+};
+window.closeLangMenu = function () {
+  document.getElementById('lang-menu')?.classList.add('hidden');
+  document.getElementById('lang-btn')?.setAttribute('aria-expanded', 'false');
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: Nav Scroll Effect & Mobile Menu
+═══════════════════════════════════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+}, { passive: true });
+
+window.toggleMobileMenu = function () {
+  document.getElementById('mobile-menu').classList.toggle('hidden');
+};
+window.closeMobileMenu = function () {
+  document.getElementById('mobile-menu').classList.add('hidden');
+};
+
+// Close dropdowns on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('#lang-btn') && !e.target.closest('#lang-menu')) {
+    closeLangMenu();
+  }
+});
+
+/* ── Voice placeholder ───────────────────────────────────────── */
+window.toggleVoice = function () {
+  showToast('Voice input is coming soon!', 'info');
+};
+
+/* ── Legal Modal placeholder ─────────────────────────────────── */
+window.showLegalModal = function (type) {
+  const content = {
+    privacy: 'Privacy Policy: ODAA AI collects minimal data necessary for service. Chat history is stored encrypted in Firestore. We do not sell your data.',
+    terms: 'Terms of Service: ODAA AI is provided for educational and cultural purposes. Users must not misuse the platform.',
+  };
+  showToast(content[type] || 'See odaa.ai for full legal documents.', 'info');
+  return false;
+};
+
+/* ── Security helpers ────────────────────────────────────────── */
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MODULE: Init — Run on page load
+═══════════════════════════════════════════════════════════════════ */
+function init() {
+  // Apply saved theme
+  document.documentElement.classList.toggle('dark', AppState.isDark);
+  document.getElementById('sun-icon')?.classList.toggle('hidden', AppState.isDark);
+  document.getElementById('moon-icon')?.classList.toggle('hidden', !AppState.isDark);
+
+  // Apply language
+  setLanguage(AppState.language, false);
+
+  // Render knowledge content
+  renderHistoryCards();
+  renderLeaders();
+  renderProverbs();
+  renderDictionary();
+
+  // Initialize Lucide icons
+  lucide.createIcons();
+
+  // Keyboard: Escape closes modals/chat
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeAuthModal();
+      // Don't auto-close chat on Escape
+    }
+  });
+}
+
+// Run init after DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PWA SERVICE WORKER REGISTRATION
+   (Create a separate sw.js file for full offline support)
+═══════════════════════════════════════════════════════════════════ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // SW registration optional — app works without it
+    });
+  });
+}
+
+</script>
+
+<!-- ════════════════════════════════════════════════════════════════
+     DEPLOYMENT INSTRUCTIONS (HTML Comment)
+     ─────────────────────────────────────────────────────────────
+     1. Firebase Setup:
+        a) Create project at console.firebase.google.com
+        b) Enable Authentication (Google + Email/Password)
+        c) Enable Firestore Database
+        d) Copy config to firebaseConfig object above
+        e) Deploy Security Rules via Firebase CLI:
+           firebase deploy --only firestore:rules
+
+     2. Firestore Schema:
+        Collections:
+          users/{uid}
+            - uid, email, displayName, photoURL
+            - language, plan, createdAt, updatedAt
+          chat_sessions/{sessionId}
+            - userId, title, language
+            - messageCount, createdAt, updatedAt
+          chat_messages/{msgId}
+            - sessionId, userId, role, content
+            - language, createdAt
+          knowledge_sources/{docId}
+            - title, content, category, citations
+            - language, verified, createdAt
+
+     3. Anthropic API:
+        The app calls api.anthropic.com/v1/messages directly.
+        For production, proxy through your backend to protect your API key.
+        Backend proxy example (Node.js/Express):
+          POST /api/chat → forward to Anthropic with your key
+
+     4. Deployment Options:
+        Firebase Hosting: firebase deploy --only hosting
+        Vercel: vercel deploy
+        Netlify: drag & drop index.html
+        Custom domain: point CNAME to hosting provider
+
+     5. SEO:
+        Update meta tags (og:image, canonical) to your domain.
+        Generate sitemap.xml and submit to Google Search Console.
+
+     6. PWA:
+        Create /sw.js (service worker) for offline support.
+        Update manifest href path to /manifest.json.
+
+     7. Environment (Production):
+        Use a backend proxy for the Anthropic API key.
+        Set up rate limiting on the backend.
+        Enable Firestore security rules (shown in code above).
+════════════════════════════════════════════════════════════════ -->
+
+</body>
+</html>
